@@ -11,11 +11,12 @@ import java.util.Objects;
 // IN DEVELOPMENT
 
 /**
- *  Intent for this class is the produce a sqlite database
+ *  Intent for this class is to produce a sqlite database
  *  to hold the questions and answers, with respect to each
  *  one, and be used as a factory to generate random questions
  *  by querying the database.
  *
+ * @version 0.1
  * @author Dylon Bernal
  */
 public class QuestionAnswer {
