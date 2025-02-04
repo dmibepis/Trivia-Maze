@@ -1,22 +1,24 @@
 package model;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class Maze implements IMaze {
 
+    private static final int[][] ALL_DIRECTIONS =
+            {{1,1},{1,0},{0,1},
+            {-1,0},{0,-1},{-1,1},
+            {1,-1},{-1,-1}};
+
     final int myMazeDimension;
 
-    final Map<Node, int[]> myConnectors;
+    Map<Node, List<List<Integer>>> myConnectors;
 
     Node[][] myMazeBoard;
-
-    final String PLACEHOLDER = "PLACE HOLDER STRING";
 
     public Maze(int theDimensions) {
         myMazeDimension = theDimensions;
         myMazeBoard = boardCreation();
-        myConnectors = boardConnecting();
+        boardConnecting();
     }
 
     @Override
@@ -34,19 +36,89 @@ public class Maze implements IMaze {
         return 0;
     }
 
+    @Override
+    public void moveToNode(Node theDestination) {
+        if (validMoveRequest(theDestination)) {
+            //do something
+        }
+    }
+
     private Node[][] boardCreation() {
         Node[][] board = new Node[myMazeDimension][myMazeDimension];
-
-        for (int i = 0; i < myMazeDimension; i++) {
-            for (int j = 0; j < myMazeDimension; j++) {
-                board[i][j] = new Node((new int[]{i, j}), PLACEHOLDER, false, false, 0);
+        //puts the nodes on the board
+        for (int i = 0; i < myMazeDimension - 1; i++) {
+            for (int j = 0; j < myMazeDimension - 1; j++) {
+                board[i][j] = new Node((new int[]{i, j}), false, false, 0);
+                myConnectors.put(myMazeBoard[i][j], new ArrayList<>());
             }
+        }
+        //puts the entrances on opposite sides of each other
+        Random ran = new Random();
+        int xOrY = ran.nextInt(2);
+        int leftToRight = ran.nextInt(myMazeDimension);
+        int otherWay = ran.nextInt(myMazeDimension);
+
+        if (xOrY == 1) {
+            board[myMazeDimension-1][leftToRight].designateExit();
+            board[0][otherWay].hasTraversed();
+        } else {
+            board[leftToRight][myMazeDimension-1].designateExit();
+            board[otherWay][0].hasTraversed();
         }
 
         return board;
     }
 
-    private Map<Node, int[]> boardConnecting() {
-        return new HashMap<>();
+    private void boardConnecting() {
+        int amountOfLinks = 2;
+
+        for (int i = 0; i < myMazeDimension - 1; i++) {
+            for (int j = 0; j < myMazeDimension - 1; j++) {
+                int readThrough = 0;
+                final List<List<Integer>> nodeValidity = findBoundOut(myMazeBoard[i][j]);
+                Random findLink = new Random();
+
+                while (readThrough != amountOfLinks) {
+                    int ran = findLink.nextInt(nodeValidity.size());
+                    if (!myConnectors.get(List.of(i, j)).contains(nodeValidity.get(ran))) {
+                        //update both nodes to show the relationship.
+                        myConnectors.get(List.of(i, j)).add(nodeValidity.get(ran));
+                        myConnectors.get(nodeValidity.get(ran)).add(List.of(i, j));
+                    }
+                    readThrough++;
+                }
+            }
+        }
     }
+
+    private List<List<Integer>> findBoundOut(Node theSpacial) {
+        //valid directions in terms of what around the node isn't out of bounds.
+        List<List<Integer>> validDirections = new ArrayList<>();
+
+        for (int[] malice : ALL_DIRECTIONS) {
+            if ((malice[0] + theSpacial.myCoordinates[0] >= 0 ||
+                    malice[0] + theSpacial.myCoordinates[0] <= myMazeDimension - 1) &&
+                    (malice[1] + theSpacial.myCoordinates[1] >= 0 ||
+                    malice[1] + theSpacial.myCoordinates[1] <= myMazeDimension - 1)) {
+                validDirections.add(new ArrayList<>(List.of(malice[0] + theSpacial.myCoordinates[0],
+                        malice[1] + theSpacial.myCoordinates[1])));
+            }
+        }
+
+        return validDirections;
+    }
+
+    private boolean validMoveRequest(Node theDestination){
+        boolean traversable = false;
+        List<List<Integer>> connectedNodes = myConnectors.get(theDestination);
+
+        for (List<Integer> within : connectedNodes) {
+            if (myMazeBoard[within.getFirst()][within.getLast()].hasTraversed()) {
+                traversable = true;
+            }
+        }
+
+        return traversable;
+    }
+
 }

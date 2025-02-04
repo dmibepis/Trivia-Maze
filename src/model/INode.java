@@ -8,12 +8,20 @@ public interface INode {
      */
     int[] curPos();
 
-    /**
-     * Gets the question for the selected node.
-     *
-     * @return the question of the selected node in String form.
-     */
-    String getQuestion();
+//    /**
+//     * Gets the question for the selected node.
+//     *
+//     * @return the question of the selected node in String form.
+//     */
+//    String getQuestion();
+//
+//    /**
+//     * Remakes the node with a new question.
+//     *
+//     * @param theQuestion give a question.
+//     * @return new node with a different question.
+//     */
+//    Node redoQuestion(String theQuestion);
 
     /**
      * Signifies the exit to the maze if true, otherwise false.
@@ -21,14 +29,6 @@ public interface INode {
      * @return the exit of the maze.
      */
     boolean validExit();
-
-    /**
-     * Remakes the node with a new question.
-     *
-     * @param theQuestion give a question.
-     * @return new node with a different question.
-     */
-    Node redoQuestion(String theQuestion);
 
     /**
      * Remakes the node with the exit given.

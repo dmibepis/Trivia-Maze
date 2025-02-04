@@ -8,4 +8,6 @@ public interface IMaze {
 
     int getBoardDimension();
 
+    void moveToNode(Node theDestination);
+
 }
