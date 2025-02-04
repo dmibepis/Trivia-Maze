@@ -11,7 +11,9 @@ public class Maze implements IMaze {
 
     final int myMazeDimension;
 
-    Map<Node, List<List<Integer>>> myConnectors;
+    int[] myExit;
+
+    Map<Node, List<List<Integer>>> myConnectors = new HashMap<>();
 
     Node[][] myMazeBoard;
 
@@ -28,12 +30,12 @@ public class Maze implements IMaze {
 
     @Override
     public int[] getExit() {
-        return new int[0];
+        return myExit;
     }
 
     @Override
     public int getBoardDimension() {
-        return 0;
+        return myMazeDimension;
     }
 
     @Override
@@ -46,10 +48,9 @@ public class Maze implements IMaze {
     private Node[][] boardCreation() {
         Node[][] board = new Node[myMazeDimension][myMazeDimension];
         //puts the nodes on the board
-        for (int i = 0; i < myMazeDimension - 1; i++) {
-            for (int j = 0; j < myMazeDimension - 1; j++) {
+        for (int i = 0; i < myMazeDimension ; i++) {
+            for (int j = 0; j < myMazeDimension ; j++) {
                 board[i][j] = new Node((new int[]{i, j}), false, false, 0);
-                myConnectors.put(myMazeBoard[i][j], new ArrayList<>());
             }
         }
         //puts the entrances on opposite sides of each other
@@ -60,10 +61,12 @@ public class Maze implements IMaze {
 
         if (xOrY == 1) {
             board[myMazeDimension-1][leftToRight].designateExit();
-            board[0][otherWay].hasTraversed();
+            board[0][otherWay] = board[0][otherWay].traversed();
+            myExit = new int[]{myMazeDimension-1, leftToRight};
         } else {
             board[leftToRight][myMazeDimension-1].designateExit();
-            board[otherWay][0].hasTraversed();
+            board[otherWay][0]= board[otherWay][0].traversed();
+            myExit = new int[]{leftToRight, myMazeDimension-1};
         }
 
         return board;
@@ -72,20 +75,27 @@ public class Maze implements IMaze {
     private void boardConnecting() {
         int amountOfLinks = 2;
 
-        for (int i = 0; i < myMazeDimension - 1; i++) {
-            for (int j = 0; j < myMazeDimension - 1; j++) {
+        for (int i = 0; i < myMazeDimension; i++) {
+            for (int j = 0; j < myMazeDimension; j++) {
+                myConnectors.put(myMazeBoard[i][j], new ArrayList<>());
+            }
+        }
+
+        for (int i = 0; i < myMazeDimension; i++) {
+            for (int j = 0; j < myMazeDimension; j++) {
                 int readThrough = 0;
                 final List<List<Integer>> nodeValidity = findBoundOut(myMazeBoard[i][j]);
                 Random findLink = new Random();
 
                 while (readThrough != amountOfLinks) {
                     int ran = findLink.nextInt(nodeValidity.size());
-                    if (!myConnectors.get(List.of(i, j)).contains(nodeValidity.get(ran))) {
+                    if (!myConnectors.get(myMazeBoard[i][j]).contains(nodeValidity.get(ran))) {
                         //update both nodes to show the relationship.
-                        myConnectors.get(List.of(i, j)).add(nodeValidity.get(ran));
-                        myConnectors.get(nodeValidity.get(ran)).add(List.of(i, j));
+                        myConnectors.get(myMazeBoard[i][j]).add(nodeValidity.get(ran));
+                        myConnectors.get(myMazeBoard[nodeValidity.get(ran).getFirst()]
+                                [nodeValidity.get(ran).getLast()]).add(List.of(i, j));
+                        readThrough++;
                     }
-                    readThrough++;
                 }
             }
         }
@@ -96,10 +106,10 @@ public class Maze implements IMaze {
         List<List<Integer>> validDirections = new ArrayList<>();
 
         for (int[] malice : ALL_DIRECTIONS) {
-            if ((malice[0] + theSpacial.myCoordinates[0] >= 0 ||
-                    malice[0] + theSpacial.myCoordinates[0] <= myMazeDimension - 1) &&
-                    (malice[1] + theSpacial.myCoordinates[1] >= 0 ||
-                    malice[1] + theSpacial.myCoordinates[1] <= myMazeDimension - 1)) {
+            if (malice[0] + theSpacial.myCoordinates[0] >= 0 &&
+                    malice[0] + theSpacial.myCoordinates[0] <= myMazeDimension - 1 &&
+                    malice[1] + theSpacial.myCoordinates[1] >= 0 &&
+                    malice[1] + theSpacial.myCoordinates[1] <= myMazeDimension - 1) {
                 validDirections.add(new ArrayList<>(List.of(malice[0] + theSpacial.myCoordinates[0],
                         malice[1] + theSpacial.myCoordinates[1])));
             }
@@ -113,7 +123,8 @@ public class Maze implements IMaze {
         List<List<Integer>> connectedNodes = myConnectors.get(theDestination);
 
         for (List<Integer> within : connectedNodes) {
-            if (myMazeBoard[within.getFirst()][within.getLast()].hasTraversed()) {
+            if (myMazeBoard[within.getFirst()][within.getLast()].hasTraversed()
+                    || theDestination.hasTraversed()) {
                 traversable = true;
             }
         }

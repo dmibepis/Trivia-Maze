@@ -37,6 +37,8 @@ public interface INode {
      */
     Node designateExit();
 
+    Node traversed();
+
     /**
      * Signifies if the node has been used by the player.
      *

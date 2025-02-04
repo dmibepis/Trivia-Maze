@@ -34,6 +34,11 @@ public class Node implements INode {
     }
 
     @Override
+    public Node traversed() {
+        return new Node(myCoordinates, false, true, myAttempts);
+    }
+
+    @Override
     public boolean hasTraversed() {
         return myTraversed;
     }
