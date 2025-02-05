@@ -1,5 +1,7 @@
 package model;
 
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.*;
 
 public class Maze implements IMaze {
@@ -9,6 +11,11 @@ public class Maze implements IMaze {
             {-1,0},{0,-1},{-1,1},
             {1,-1},{-1,-1}};
 
+    private static final int DEFAULT_DIMENSION = 5;
+
+    private static final IMaze USABLE_MAZE = new Maze();
+    private final PropertyChangeSupport myPCS;
+
     final int myMazeDimension;
 
     int[] myExit;
@@ -17,15 +24,24 @@ public class Maze implements IMaze {
 
     Node[][] myMazeBoard;
 
+    public Maze() {
+        this(DEFAULT_DIMENSION);
+    }
+
     public Maze(int theDimensions) {
         myMazeDimension = theDimensions;
+        myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
         boardConnecting();
     }
 
+    public static IMaze getInstance() {
+        return USABLE_MAZE;
+    }
+
     @Override
     public void resetGame() {
-
+        myPCS.firePropertyChange(NEW_GAME, null, true);
     }
 
     @Override
@@ -34,16 +50,19 @@ public class Maze implements IMaze {
     }
 
     @Override
-    public int getBoardDimension() {
+    public int getDimension() {
         return myMazeDimension;
     }
 
     @Override
     public void moveToNode(Node theDestination) {
-        if (validMoveRequest(theDestination)) {
+        boolean validity = validMoveRequest(theDestination);
+        if (validity) {
             //do something
         }
+        myPCS.firePropertyChange(SELECT_NODE, null, validity);
     }
+
 
     private Node[][] boardCreation() {
         Node[][] board = new Node[myMazeDimension][myMazeDimension];
@@ -60,11 +79,11 @@ public class Maze implements IMaze {
         int otherWay = ran.nextInt(myMazeDimension);
 
         if (xOrY == 1) {
-            board[myMazeDimension-1][leftToRight].designateExit();
+            board[myMazeDimension-1][leftToRight] = board[myMazeDimension-1][leftToRight].designateExit();
             board[0][otherWay] = board[0][otherWay].traversed();
             myExit = new int[]{myMazeDimension-1, leftToRight};
         } else {
-            board[leftToRight][myMazeDimension-1].designateExit();
+            board[myMazeDimension-1][leftToRight] = board[leftToRight][myMazeDimension-1].designateExit();
             board[otherWay][0]= board[otherWay][0].traversed();
             myExit = new int[]{leftToRight, myMazeDimension-1};
         }
@@ -74,6 +93,7 @@ public class Maze implements IMaze {
 
     private void boardConnecting() {
         int amountOfLinks = 2;
+        int centerBreak = 8;
 
         for (int i = 0; i < myMazeDimension; i++) {
             for (int j = 0; j < myMazeDimension; j++) {
@@ -84,10 +104,11 @@ public class Maze implements IMaze {
         for (int i = 0; i < myMazeDimension; i++) {
             for (int j = 0; j < myMazeDimension; j++) {
                 int readThrough = 0;
+                int center = 0;
                 final List<List<Integer>> nodeValidity = findBoundOut(myMazeBoard[i][j]);
                 Random findLink = new Random();
 
-                while (readThrough != amountOfLinks) {
+                while (readThrough != amountOfLinks && centerBreak != center) {
                     int ran = findLink.nextInt(nodeValidity.size());
                     if (!myConnectors.get(myMazeBoard[i][j]).contains(nodeValidity.get(ran))) {
                         //update both nodes to show the relationship.
@@ -96,6 +117,7 @@ public class Maze implements IMaze {
                                 [nodeValidity.get(ran).getLast()]).add(List.of(i, j));
                         readThrough++;
                     }
+                    center++;
                 }
             }
         }
@@ -130,6 +152,26 @@ public class Maze implements IMaze {
         }
 
         return traversable;
+    }
+
+    @Override
+    public void addPropertyChangeListener(PropertyChangeListener theListener) {
+        myPCS.addPropertyChangeListener(theListener);
+    }
+
+    @Override
+    public void addPropertyChangeListener(String thePropertyName, PropertyChangeListener theListener) {
+        myPCS.addPropertyChangeListener(thePropertyName, theListener);
+    }
+
+    @Override
+    public void removePropertyChangeListener(PropertyChangeListener theListener) {
+        myPCS.removePropertyChangeListener(theListener);
+    }
+
+    @Override
+    public void removePropertyChangeListener(String thePropertyName, PropertyChangeListener theListener) {
+        myPCS.removePropertyChangeListener(thePropertyName, theListener);
     }
 
 }
