@@ -1,13 +1,13 @@
 package model;
 
 public class Node implements INode {
-    final int[] myCoordinates;
+    private final int[] myCoordinates;
 
-    final boolean myExit;
+    private final boolean myExit;
 
-    final boolean myTraversed;
+    private final boolean myTraversed;
 
-    final int myAttempts;
+    private final int myAttempts;
 
     public Node(final int[] theCoord,
                 final boolean theExit, final boolean theTraversed, final int theAttempts) {
