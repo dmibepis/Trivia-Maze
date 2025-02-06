@@ -1,5 +1,7 @@
 package model;
 
+import java.util.List;
+
 public interface INode {
     /**
      * Gets the current position on the board of called on node.
@@ -29,6 +31,10 @@ public interface INode {
      * @return the exit of the maze.
      */
     boolean validExit();
+
+    Node moreLink(int[] theCoords);
+
+    List<int[]> introLinks();
 
     /**
      * Remakes the node with the exit given.

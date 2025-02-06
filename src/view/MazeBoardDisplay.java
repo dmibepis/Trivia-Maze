@@ -12,9 +12,11 @@ import java.awt.geom.Rectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Arrays;
 
 import static model.PropertyChangeController.SELECT_NODE;
+import static model.PropertyChangeController.VALID_NODE;
 
 public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
@@ -26,11 +28,14 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private boolean movable;
 
-    private int[] placehodler = new int[2];
+    private int[] myLivePos = new int[2];
+
+    private List<int[]> myTraNodes = new ArrayList<>();
 
     final int mySlots;
     final int mySpacingX;
     final int mySpacingY;
+
 
 
 
@@ -67,7 +72,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 final Shape elipse = new Ellipse2D.Double(mySpacingX * j,
                         mySpacingY * i - (mySpacingY/2), mySpacingX, mySpacingY);
                 the2D.setColor(Color.BLUE);
-                if (mouseIn && j/2 == placehodler[0] && i/2 == placehodler[1]) {
+                if (mouseIn && j/2 == myLivePos[0] && i/2 == myLivePos[1]) {
                     if (movable) {
                         the2D.setColor(Color.YELLOW);
                     } else {
@@ -85,7 +90,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
             for (int j = 1; j < mySlots; j += 2) {
                 final ArrayList<int[]> nodesToConnect =
                         (ArrayList<int[]>) mySingleton.connectionsWith(new int[]{j/2, i/2});
-                System.out.println(i/2 + " " + j/2);
+
                 for (int[] within : nodesToConnect) {
                     final Shape line = new Line2D.Double(
                             mySpacingX * j + mySpacingX/2, mySpacingY * i,
@@ -93,7 +98,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     theLinkage.setColor(Color.BLUE);
                     theLinkage.fill(line);
                     theLinkage.draw(line);
-                    System.out.println(Arrays.toString((within)));
+
                 }
             }
         }
@@ -114,8 +119,11 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     @Override
     public void propertyChange(PropertyChangeEvent propertyChangeEvent) {
-        if (SELECT_NODE.equals(propertyChangeEvent.getPropertyName())) {
+        if (VALID_NODE.equals(propertyChangeEvent.getPropertyName())) {
             movable = (boolean) propertyChangeEvent.getNewValue();
+            repaint();
+        } else if (SELECT_NODE.equals(propertyChangeEvent.getPropertyName())) {
+            myTraNodes.add((int[]) propertyChangeEvent.getNewValue());
             repaint();
         }
     }
@@ -123,7 +131,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     class localPanelMouse extends MouseInputAdapter {
         @Override
         public void mouseClicked(final MouseEvent theEvent) {
-
+            mySingleton.accessableNode(new int[]{(theEvent.getX() / mySpacingX)/2,
+                    (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
+                            - (mySpacingY/2))/mySpacingY) / 2});
         }
 
         @Override
@@ -137,10 +147,10 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                             mySpacingY * i - (mySpacingY/2) < theEvent.getY() &&
                             mySpacingY * i + (mySpacingY/2) > theEvent.getY()) {
                         mouseIn = true;
-                        placehodler = new int[]{(theEvent.getX() / mySpacingX)/2,
+                        myLivePos = new int[]{(theEvent.getX() / mySpacingX)/2,
                                 (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
                                 - (mySpacingY/2))/mySpacingY) / 2};
-                        mySingleton.moveToNode(placehodler);
+                        mySingleton.accessableNode(myLivePos);
                         break;
                     }
                 }

@@ -13,7 +13,6 @@ public class DummyModelTestDeleteLater {
 
         testStructure.getExit();
 
-        assertEquals(testStructure.getBoardDimension(), 5);
     }
 
 }

@@ -22,6 +22,11 @@ public interface PropertyChangeController {
     String QUESTION_DISPLAY = "QUESTION_DISPLAY";
 
     /**
+     *
+     */
+    String VALID_NODE = "VALID_NODE";
+
+    /**
      * Add a PropertyChangeListener to the listener list. The listener is registered for
      * all properties. The same listener object may be added more than once, and will be
      * called as many times as it is added. If listener is null, no exception is thrown and

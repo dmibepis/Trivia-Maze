@@ -14,4 +14,5 @@ public interface IMaze extends PropertyChangeController {
 
     void moveToNode(int[] theDestination);
 
+    void accessableNode(int[] theDestination);
 }
