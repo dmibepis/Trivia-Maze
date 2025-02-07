@@ -20,6 +20,7 @@ public class MazeDisplay extends JFrame {
     }
 
     private void setupFrame() {
+
         myFrame = new JFrame("Trivia Maze");
 
         myFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -36,6 +37,8 @@ public class MazeDisplay extends JFrame {
         placeholderPanel2.setPreferredSize(new Dimension(300, 600));
         placeholderPanel2.setBackground(Color.BLACK);
         externalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
+
+        MAZE_BOARD.resetGame();
 
         myFrame.add(externalMainPanel);
 

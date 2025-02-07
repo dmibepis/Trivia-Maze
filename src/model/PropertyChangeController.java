@@ -7,7 +7,7 @@ import java.beans.PropertyChangeListener;
  */
 public interface PropertyChangeController {
     /**
-     * A node was notified of a user action on it.
+     * A node was quried of a user action on it to move to that node.
      */
     String SELECT_NODE = "SELECT_NODE";
 
@@ -22,7 +22,7 @@ public interface PropertyChangeController {
     String QUESTION_DISPLAY = "QUESTION_DISPLAY";
 
     /**
-     *
+     * A node was notified of possible usage.
      */
     String VALID_NODE = "VALID_NODE";
 

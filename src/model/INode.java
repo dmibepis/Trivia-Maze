@@ -58,4 +58,6 @@ public interface INode {
      * @return the number of tries a node has gone through.
      */
     int problemAttempts();
+
+    Node restarting();
 }

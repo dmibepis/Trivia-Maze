@@ -15,8 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Arrays;
 
-import static model.PropertyChangeController.SELECT_NODE;
-import static model.PropertyChangeController.VALID_NODE;
+import static model.PropertyChangeController.*;
 
 public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
@@ -42,8 +41,8 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     public MazeBoardDisplay(IMaze theSingleton) {
         super();
         mySingleton = theSingleton;
-        settingUpComponent();
         notifyListener();
+        settingUpComponent();
         mouseDetector();
 
         mySlots = mySingleton.getDimension()*2 + 1;
@@ -72,6 +71,11 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 final Shape elipse = new Ellipse2D.Double(mySpacingX * j,
                         mySpacingY * i - (mySpacingY/2), mySpacingX, mySpacingY);
                 the2D.setColor(Color.BLUE);
+                for (int[] within : myTraNodes) {
+                    if (within[0] == j/2 && within[1] == i/2) {
+                        the2D.setColor(Color.GREEN);
+                    }
+                }
                 if (mouseIn && j/2 == myLivePos[0] && i/2 == myLivePos[1]) {
                     if (movable) {
                         the2D.setColor(Color.YELLOW);
@@ -122,24 +126,40 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         if (VALID_NODE.equals(propertyChangeEvent.getPropertyName())) {
             movable = (boolean) propertyChangeEvent.getNewValue();
             repaint();
-        } else if (SELECT_NODE.equals(propertyChangeEvent.getPropertyName())) {
+        }
+        if (SELECT_NODE.equals(propertyChangeEvent.getPropertyName())) {
             myTraNodes.add((int[]) propertyChangeEvent.getNewValue());
+            repaint();
+        }
+        if (NEW_GAME.equals(propertyChangeEvent.getPropertyName())) {
             repaint();
         }
     }
 
     class localPanelMouse extends MouseInputAdapter {
+
         @Override
         public void mouseClicked(final MouseEvent theEvent) {
-            mySingleton.accessableNode(new int[]{(theEvent.getX() / mySpacingX)/2,
-                    (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
-                            - (mySpacingY/2))/mySpacingY) / 2});
+            //note the logic for x is different from y
+            //x uses the grid position and y uses the mouse coordinates.
+            for (int i = 1; i < mySlots; i += 2) {
+                for (int j = 1; j < mySlots; j += 2) {
+                    if (j == theEvent.getX() / mySpacingX &&
+                            mySpacingY * i - (mySpacingY/2) < theEvent.getY() &&
+                            mySpacingY * i + (mySpacingY/2) > theEvent.getY()) {
+                        mySingleton.moveToNode(new int[]{(theEvent.getX() / mySpacingX)/2,
+                                (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
+                                        - (mySpacingY/2))/mySpacingY) / 2});
+                        break;
+                    }
+                }
+            }
         }
 
         @Override
         public void mouseMoved(final MouseEvent theEvent) {
             mouseIn = false;
-            //note the logic for x is different than y
+            //note the logic for x is different from y
             //x uses the grid position and y uses the mouse coordinates.
             for (int i = 1; i < mySlots; i += 2) {
                 for (int j = 1; j < mySlots; j += 2) {

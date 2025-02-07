@@ -65,4 +65,9 @@ public class Node implements INode {
     public int problemAttempts() {
         return myAttempts;
     }
+
+    @Override
+    public Node restarting() {
+        return new Node(myCoordinates, false, new ArrayList<>(), false, 0);
+    }
 }

@@ -39,6 +39,17 @@ public class Maze implements IMaze {
 
     @Override
     public void resetGame() {
+        for (Node[] receive : myMazeBoard) {
+            for (Node input : receive) {
+                int[] hold = input.curPos();
+                myMazeBoard[hold[0]][hold[1]] = input.restarting();
+            }
+        }
+
+        boardEntraceNExit(myMazeBoard);
+
+        boardConnecting(myMazeBoard);
+
         myPCS.firePropertyChange(NEW_GAME, null, true);
     }
 
@@ -103,10 +114,12 @@ public class Maze implements IMaze {
         if (xOrY == 1) {
             theBoard[myMazeDimension-1][leftToRight] = theBoard[myMazeDimension-1][leftToRight].designateExit();
             theBoard[0][otherWay] = theBoard[0][otherWay].traversed();
+            myPCS.firePropertyChange(SELECT_NODE, null, theBoard[0][otherWay].curPos());
             myExit = new int[]{myMazeDimension-1, leftToRight};
         } else {
             theBoard[leftToRight][myMazeDimension-1] = theBoard[leftToRight][myMazeDimension-1].designateExit();
-            theBoard[otherWay][0]= theBoard[otherWay][0].traversed();
+            theBoard[otherWay][0] = theBoard[otherWay][0].traversed();
+            myPCS.firePropertyChange(SELECT_NODE, null, theBoard[otherWay][0].curPos());
             myExit = new int[]{leftToRight, myMazeDimension-1};
         }
     }
