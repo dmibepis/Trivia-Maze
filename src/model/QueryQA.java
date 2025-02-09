@@ -2,31 +2,62 @@ package model;
 
 import Logging.LoggerManager;
 
-import java.sql.*;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Objects;
+import java.util.Random;
+import java.util.Scanner;
 
 // IN DEVELOPMENT
 
 /**
- *  Intent for this class is to produce a sqlite database
- *  to hold the questions and answers, with respect to each
- *  one, and be used to generate random questions
- *  by querying the database returning them separately.
- *  Also, implements a singleton pattern using the static
- *  factory approach.
+ *  For querying the database file (that contains tables with themed
+ *  questions and answers) by randomly picking a table and then,
+ *  randomly picking a question and answer pair in that table and
+ *  returning them separately.
  *
- * @version 0.2
+ * @version 0.3
  * @author Dylon Bernal
  */
 public class QueryQA {
 
-    /** holds the one instance of QueryQA. */
+    /** Holds the one instance of QueryQA. */
     private static final QueryQA INSTANCE_OF_QUERYQA = new QueryQA();
 
-    /** to count instances of QueryQA created. */
+    /** Path to the database file. */
+    private static final String URL = "jdbc:sqlite:dataBase\\model_data.db";
+
+    /** For producing random integers to randomly pick from database tables
+     *  to query, and randomly pick which row in that table to query.  */
+    private static final Random RANDOM_INTEGER = new Random();
+
+    /** Table in model_data.db. */
+    private static final String TABLE_1 = "HistoryQA";
+
+    /** Table in model_data.db. */
+    private static final String TABLE_2 = "WW2QA";
+
+    /** Table in model_data.db. */
+    private static final String TABLE_3 = "AstronomyQA";
+
+    /** Holds the tables in model_data.db */
+    private static final String[] DATABASE_TABLES = {TABLE_1, TABLE_2, TABLE_3};
+
+    /** To count instances of QueryQA created. */
     private static int myInstanceCount;
 
-    /** prevents instantiation. */
+    /** Used to receive the question from database. */
+    private String myQuestionQueried = "NO QUESTION WAS GENERATED";
+
+    /** Used to receive the answer from the database. */
+    private String myAnswerQueried = "NO ANSWER WAS GENERATED";
+
+    /** Prevents instantiation. */
     private QueryQA() {
         super();
     }
@@ -42,48 +73,6 @@ public class QueryQA {
         return ++myInstanceCount < 2  ? INSTANCE_OF_QUERYQA : null;
     }
 
-    /** path to the database file. */
-    private static final String URL = "jdbc:sqlite:dataBase\\model_data.db";
-
-    // TODO maybe keep this or turn into a use of StringBuilder() instead?
-    // keep this as a fall-back in case the string block version doesn't work.
-    /*private static final String TABLE
-            = "CREATE TABLE IF NOT EXISTS QuestionsAnswers (" +
-            " theQuestions TEXT NOT NULL," +
-            " theAnswers TEXT NOT NULL" +
-            ");";*/
-
-    /** SQLite statement for creating the table. */
-    private static final String TABLE
-            =
-            """
-            CREATE TABLE IF NOT EXISTS HistoryQA (
-             questionID INTEGER PRIMARY KEY,
-             theQuestions TEXT NOT NULL,
-             theAnswers TEXT NOT NULL
-            );
-            """;
-
-    /** used to receive the question from database. */
-    private String myMockQuestionReceived = "NO QUESTION WAS GENERATED";
-
-    /** used to receive the answer from the database. */
-    private String myMockAnswerReceived = "NO ANSWER WAS GENERATED";
-
-
-    private final static String MOCK_QUESTION = "Question\n" +
-            "Multiple Choice\nWho was the first President of the United States?\n" +
-            "   A) Thomas Jefferson\n" +
-            "   B) Abraham Lincoln\n" +
-            "   C) George Washington\n" +
-            "   D) John Adams\n";
-
-    private final static String MOCK_ANSWER = "Answer\n" +
-            "C) George Washington";
-
-    private static final String MOCK_INSERT_STATEMENT
-            = "INSERT INTO HistoryQA(questionID, theQuestions, theAnswers) VALUES(?, ?, ?)";
-
     /**
      *  Generates a random question answer pair, with respect
      *  to one another, from the database. This method should be
@@ -92,19 +81,18 @@ public class QueryQA {
      *  suffice.
      */
     public void queryRandom() {
-        final String sql = "SELECT theQuestions, theAnswers FROM HistoryQA WHERE questionID = ?";
+        final String columnsToQuery = "SELECT theQuestions, theAnswers FROM "
+                + DATABASE_TABLES[RANDOM_INTEGER.nextInt(3)] + " WHERE questionID = ?";
         try (final Connection questionAnswerDB
                      = Objects.requireNonNull(DriverManager.getConnection(URL),
                 "database path was null.")) {
-            final PreparedStatement statement = questionAnswerDB.prepareStatement(sql);
-            statement.setInt(1, 1);
+            final PreparedStatement statement = questionAnswerDB.prepareStatement(columnsToQuery);
+            statement.setInt(1, RANDOM_INTEGER.nextInt(20) + 1);
             final ResultSet resultSet = statement.executeQuery();
 
             if (resultSet.next()) {
-                int questionIndex = resultSet.getString("theQuestions").indexOf('n');
-                myMockQuestionReceived = resultSet.getString("theQuestions").substring(questionIndex + 1);
-                myMockAnswerReceived = resultSet.getString("theAnswers");
-                //LoggerManager.showInfo(myMockQuestionReceived + '\n' + myMockAnswerReceived);
+                myQuestionQueried = resultSet.getString("theQuestions");
+                myAnswerQueried = resultSet.getString("theAnswers");
             }
 
         } catch (final SQLException theError) {
@@ -122,7 +110,7 @@ public class QueryQA {
      *         was performed.
      */
     public String getQuestion() {
-        return myMockQuestionReceived;
+        return myQuestionQueried;
     }
 
     /**
@@ -135,11 +123,11 @@ public class QueryQA {
      *         was performed.
      */
     public String getAnswer() {
-        return myMockAnswerReceived;
+        return myAnswerQueried;
     }
 
     // TODO find a better way to perform what this class does without
-    // TODO being a apart of a QueryQA instance.
+    //  being a apart of a QueryQA instance.
     /**
      *  This class is only ever used for creating the table and
      *  inserting data into table internally, it is never actually
@@ -147,9 +135,35 @@ public class QueryQA {
      */
     private static final class CreateAndInsertToTable {
 
-        /**
-         *  prevents instantiation.
-         */
+        /** The first parameter in INSERT_STATEMENT. */
+        private static final int FIRST_PARAM = 1;
+
+        /** The second parameter in INSERT_STATEMENT. */
+        private static final int SECOND_PARAM = 2;
+
+        /** The third parameter in INSERT_STATEMENT. */
+        private static final int THIRD_PARAM = 3;
+
+        /** SQLite statement for creating a table. */
+        private static final String TABLE
+                =
+                """
+                CREATE TABLE IF NOT EXISTS HistoryQA (
+                 questionID INTEGER PRIMARY KEY,
+                 theQuestions TEXT NOT NULL,
+                 theAnswers TEXT NOT NULL
+                );
+                """;
+
+        /** To insert data into a table in database. */
+        private static final String INSERT_STATEMENT
+                = "INSERT INTO HistoryQA(questionID, theQuestions, theAnswers) VALUES(?, ?, ?)";
+
+        /** To produce unique row numbers for questionID in increments
+         *  when inserting data in readFileInputData. */
+        private static int myRowCount = 1;
+
+        /** Prevents instantiation. */
         private CreateAndInsertToTable() {
             super();
         }
@@ -161,7 +175,7 @@ public class QueryQA {
          *
          * @param theArgs does not actually take cmd args.
          */
-        public static void main(final String[] theArgs) {
+        public static void main(final String[] theArgs) throws FileNotFoundException {
             try (final Connection questionAnswerDB
                          = Objects.requireNonNull(DriverManager.getConnection(URL),
                     "database path was null.")) {
@@ -173,14 +187,12 @@ public class QueryQA {
             }
         }
 
-
-        // TODO add description for why exception is being thrown.
         /**
          *  Creates a table for model_data.db.
          *
          * @param theConnection used to establish connection to database.
          * @throws SQLException throws an exception when the table
-         *                      wasn't properly created.
+         *                      creation statement contains syntax error(s).
          */
         private static void createTable(final Connection theConnection) throws SQLException {
             final PreparedStatement tableStatement
@@ -190,25 +202,72 @@ public class QueryQA {
             LoggerManager.showInfo("table successfully created.");
         }
 
-        // TODO add more reasons for exception being thrown.
         /**
-         *  Insert data into the table.
+         *  Inserts data into the table.
          *
          * @param theConnection used to establish connection to database.
-         * @throws SQLException throws and exception mainly when table
-         *                      contains a PRIMARY KEY column, meaning when
-         *                      a duplicate key is inserted an exception will
-         *                      be thrown.
+         * @throws SQLException throws and exception that may be caused
+         *                      by syntax error(s) in the insert statement,
+         *                      and a violation due to a primary key integer
+         *                      already being in the database table.
          */
-        private static void insertData(final Connection theConnection) throws SQLException {
+        private static void insertData(final Connection theConnection)
+                throws SQLException, FileNotFoundException {
             final PreparedStatement dataStatement
-                    = theConnection.prepareStatement(MOCK_INSERT_STATEMENT);
-            dataStatement.setInt(1, 1);
-            dataStatement.setString(2, MOCK_QUESTION);
-            dataStatement.setString(3, MOCK_ANSWER);
-            dataStatement.executeUpdate();
+                    = theConnection.prepareStatement(INSERT_STATEMENT);
+            readFileInputData(dataStatement);
             dataStatement.close();
             LoggerManager.showInfo("insert data completed.");
+        }
+
+        // TODO perhaps use separate lists instead to capture the questions
+        //  and answers in readFile(), then in the insertData()
+        //  iterate through the lists along with the myRowCount
+        //  to insert the data in a cleaner fashion (Note this would take
+        //  up more space, maybe a priority queue could help here?).
+
+        /**
+         *  Reads the contents of a text file (example shown in history_Q_and_A.txt
+         *  under dataBase dir) containing the questions and answers based
+         *  on a particular theme. Then, inserts the contents of that file
+         *  into a table that is in a database file.
+         *
+         * @param theStatement the sql statement for inserting.
+         * @throws FileNotFoundException when file is not found.
+         * @throws SQLException for syntax error(s) in theStatement
+         *                      or violation of constraints for
+         *                      a specific column.
+         */
+        private static void readFileInputData(final PreparedStatement theStatement)
+                throws FileNotFoundException, SQLException {
+            final Scanner readFile = new Scanner(
+                    new File("dataBase\\history_Q&A.txt"));
+            StringBuilder question = new StringBuilder();
+            StringBuilder answer = new StringBuilder();
+            StringBuilder accumulator = new StringBuilder();
+
+            while (readFile.hasNextLine()) {
+                final String line = readFile.nextLine();
+                if (line.contains("Question")) {
+                    accumulator = question;
+                    if (!answer.isEmpty()) {
+                        theStatement.setInt(FIRST_PARAM, myRowCount++);
+                        theStatement.setString(THIRD_PARAM, answer.toString());
+                        theStatement.executeUpdate();
+                    }
+                    answer = new StringBuilder();
+                } else if (line.contains("Answer:")) {
+                    accumulator = answer;
+                    theStatement.setString(SECOND_PARAM, question.toString());
+                    question = new StringBuilder();
+                }
+                accumulator.append(line).append('\n');
+            }
+
+            theStatement.setInt(FIRST_PARAM, myRowCount++);
+            theStatement.setString(THIRD_PARAM, answer.toString());
+            theStatement.executeUpdate();
+            readFile.close();
         }
     }
 }
