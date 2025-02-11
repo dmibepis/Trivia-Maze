@@ -1,18 +1,24 @@
 package model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Node implements INode {
-    final int[] myCoordinates;
+    private final int[] myCoordinates;
 
-    final boolean myExit;
+    private final boolean myExit;
 
-    final boolean myTraversed;
+    private final boolean myTraversed;
 
-    final int myAttempts;
+    private final List<int[]> myLinks;
 
-    public Node(final int[] theCoord,
-                final boolean theExit, final boolean theTraversed, final int theAttempts) {
+    private final int myAttempts;
+
+    public Node(final int[] theCoord, final boolean theExit, final List<int[]> theLink,
+                final boolean theTraversed, final int theAttempts) {
         myCoordinates = theCoord;
         myExit = theExit;
+        myLinks = theLink;
         myTraversed = theTraversed;
         myAttempts = theAttempts;
     }
@@ -29,13 +35,25 @@ public class Node implements INode {
     }
 
     @Override
+    public Node moreLink(int[] theCoords) {
+        List<int[]> copy = new ArrayList<>(myLinks);
+        copy.add(theCoords);
+        return new Node(myCoordinates, myExit, copy, myTraversed, myAttempts);
+    }
+
+    @Override
+    public List<int[]> introLinks(){
+        return myLinks;
+    }
+
+    @Override
     public Node designateExit() {
-        return new Node(myCoordinates, true, false, myAttempts);
+        return new Node(myCoordinates, true, myLinks, false, myAttempts);
     }
 
     @Override
     public Node traversed() {
-        return new Node(myCoordinates, false, true, myAttempts);
+        return new Node(myCoordinates, false, myLinks, true, myAttempts);
     }
 
     @Override
@@ -46,5 +64,10 @@ public class Node implements INode {
     @Override
     public int problemAttempts() {
         return myAttempts;
+    }
+
+    @Override
+    public Node restarting() {
+        return new Node(myCoordinates, false, new ArrayList<>(), false, 0);
     }
 }

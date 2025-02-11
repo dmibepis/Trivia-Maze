@@ -1,12 +1,180 @@
 package view;
 
+import model.IMaze;
+
 import javax.swing.*;
+import javax.swing.event.MouseInputAdapter;
 import java.awt.*;
+import java.awt.event.MouseEvent;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
+import java.awt.geom.Rectangle2D;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Arrays;
 
-public class MazeBoardDisplay extends JPanel {
-    private Timer timer;
-    private Dimension dim;
+import static model.PropertyChangeController.*;
+
+public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
+
+    private static final Dimension DIMENSION = new Dimension(600,600);
+
+    private final IMaze mySingleton;
+
+    private boolean mouseIn;
+
+    private boolean movable;
+
+    private int[] myLivePos = new int[2];
+
+    private List<int[]> myTraNodes = new ArrayList<>();
+
+    final int mySlots;
+    final int mySpacingX;
+    final int mySpacingY;
 
 
 
+
+    public MazeBoardDisplay(IMaze theSingleton) {
+        super();
+        mySingleton = theSingleton;
+        notifyListener();
+        settingUpComponent();
+        mouseDetector();
+
+        mySlots = mySingleton.getDimension()*2 + 1;
+        mySpacingX = DIMENSION.width / mySlots;
+        mySpacingY = DIMENSION.height / mySlots;
+    }
+
+    private void settingUpComponent() {
+        setBackground(Color.LIGHT_GRAY);
+        setPreferredSize(DIMENSION);
+    }
+
+    private void notifyListener() {
+        mySingleton.addPropertyChangeListener(this);
+    }
+
+    private void mouseDetector() {
+        final MouseInputAdapter mouse = new localPanelMouse();
+        addMouseListener(mouse);
+        addMouseMotionListener(mouse);
+    }
+
+    private void drawNodes(Graphics2D the2D) {
+        for (int i = 1; i < mySlots; i += 2) {
+            for (int j = 1; j < mySlots; j += 2) {
+                final Shape elipse = new Ellipse2D.Double(mySpacingX * j,
+                        mySpacingY * i - (mySpacingY/2), mySpacingX, mySpacingY);
+                the2D.setColor(Color.BLUE);
+                for (int[] within : myTraNodes) {
+                    if (within[0] == j/2 && within[1] == i/2) {
+                        the2D.setColor(Color.GREEN);
+                    }
+                }
+                if (mouseIn && j/2 == myLivePos[0] && i/2 == myLivePos[1]) {
+                    if (movable) {
+                        the2D.setColor(Color.YELLOW);
+                    } else {
+                        the2D.setColor(Color.RED);
+                    }
+                }
+                the2D.fill(elipse);
+                the2D.draw(elipse);
+            }
+        }
+    }
+
+    private void drawLinks(Graphics2D theLinkage) {
+        for (int i = 1; i < mySlots; i += 2) {
+            for (int j = 1; j < mySlots; j += 2) {
+                final ArrayList<int[]> nodesToConnect =
+                        (ArrayList<int[]>) mySingleton.connectionsWith(new int[]{j/2, i/2});
+
+                for (int[] within : nodesToConnect) {
+                    final Shape line = new Line2D.Double(
+                            mySpacingX * j + mySpacingX/2, mySpacingY * i,
+                            mySpacingX * (within[0] * 2 + 1)+ mySpacingX/2, mySpacingY * (within[1] * 2 + 1));
+                    theLinkage.setColor(Color.BLUE);
+                    theLinkage.fill(line);
+                    theLinkage.draw(line);
+
+                }
+            }
+        }
+    }
+
+    @Override
+    public void paintComponent(final Graphics theGraphics) {
+        super.paintComponent(theGraphics);
+        final Graphics2D graphThis = (Graphics2D) theGraphics;
+        graphThis.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON);
+
+        drawLinks(graphThis);
+
+        drawNodes(graphThis);
+
+    }
+
+    @Override
+    public void propertyChange(PropertyChangeEvent propertyChangeEvent) {
+        if (VALID_NODE.equals(propertyChangeEvent.getPropertyName())) {
+            movable = (boolean) propertyChangeEvent.getNewValue();
+            repaint();
+        }
+        if (SELECT_NODE.equals(propertyChangeEvent.getPropertyName())) {
+            myTraNodes.add((int[]) propertyChangeEvent.getNewValue());
+            repaint();
+        }
+        if (NEW_GAME.equals(propertyChangeEvent.getPropertyName())) {
+            repaint();
+        }
+    }
+
+    class localPanelMouse extends MouseInputAdapter {
+
+        @Override
+        public void mouseClicked(final MouseEvent theEvent) {
+            //note the logic for x is different from y
+            //x uses the grid position and y uses the mouse coordinates.
+            for (int i = 1; i < mySlots; i += 2) {
+                for (int j = 1; j < mySlots; j += 2) {
+                    if (j == theEvent.getX() / mySpacingX &&
+                            mySpacingY * i - (mySpacingY/2) < theEvent.getY() &&
+                            mySpacingY * i + (mySpacingY/2) > theEvent.getY()) {
+                        mySingleton.moveToNode(new int[]{(theEvent.getX() / mySpacingX)/2,
+                                (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
+                                        - (mySpacingY/2))/mySpacingY) / 2});
+                        break;
+                    }
+                }
+            }
+        }
+
+        @Override
+        public void mouseMoved(final MouseEvent theEvent) {
+            mouseIn = false;
+            //note the logic for x is different from y
+            //x uses the grid position and y uses the mouse coordinates.
+            for (int i = 1; i < mySlots; i += 2) {
+                for (int j = 1; j < mySlots; j += 2) {
+                    if (j == theEvent.getX() / mySpacingX &&
+                            mySpacingY * i - (mySpacingY/2) < theEvent.getY() &&
+                            mySpacingY * i + (mySpacingY/2) > theEvent.getY()) {
+                        mouseIn = true;
+                        myLivePos = new int[]{(theEvent.getX() / mySpacingX)/2,
+                                (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
+                                - (mySpacingY/2))/mySpacingY) / 2};
+                        mySingleton.accessableNode(myLivePos);
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }

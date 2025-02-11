@@ -1,5 +1,7 @@
 package model;
 
+import java.util.List;
+
 public interface INode {
     /**
      * Gets the current position on the board of called on node.
@@ -30,6 +32,10 @@ public interface INode {
      */
     boolean validExit();
 
+    Node moreLink(int[] theCoords);
+
+    List<int[]> introLinks();
+
     /**
      * Remakes the node with the exit given.
      *
@@ -52,4 +58,6 @@ public interface INode {
      * @return the number of tries a node has gone through.
      */
     int problemAttempts();
+
+    Node restarting();
 }

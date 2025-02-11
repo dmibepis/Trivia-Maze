@@ -14,15 +14,14 @@ public class Maze implements IMaze {
     private static final int DEFAULT_DIMENSION = 5;
 
     private static final IMaze USABLE_MAZE = new Maze();
+
     private final PropertyChangeSupport myPCS;
 
-    final int myMazeDimension;
+    private final int myMazeDimension;
 
-    int[] myExit;
+    private int[] myExit;
 
-    Map<Node, List<List<Integer>>> myConnectors = new HashMap<>();
-
-    Node[][] myMazeBoard;
+    private Node[][] myMazeBoard;
 
     public Maze() {
         this(DEFAULT_DIMENSION);
@@ -32,7 +31,6 @@ public class Maze implements IMaze {
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
-        boardConnecting();
     }
 
     public static IMaze getInstance() {
@@ -41,7 +39,23 @@ public class Maze implements IMaze {
 
     @Override
     public void resetGame() {
+        for (Node[] receive : myMazeBoard) {
+            for (Node input : receive) {
+                int[] hold = input.curPos();
+                myMazeBoard[hold[0]][hold[1]] = input.restarting();
+            }
+        }
+
+        boardEntraceNExit(myMazeBoard);
+
+        boardConnecting(myMazeBoard);
+
         myPCS.firePropertyChange(NEW_GAME, null, true);
+    }
+
+    @Override
+    public List<int[]> connectionsWith(int[] theLocate) {
+        return myMazeBoard[theLocate[0]][theLocate[1]].introLinks();
     }
 
     @Override
@@ -55,12 +69,22 @@ public class Maze implements IMaze {
     }
 
     @Override
-    public void moveToNode(Node theDestination) {
+    public void moveToNode(int[] theDestination) {
+        boolean validity = validMoveRequest(theDestination);
+        if (validity) {
+            myMazeBoard[theDestination[0]][theDestination[1]] =
+                    myMazeBoard[theDestination[0]][theDestination[1]].traversed();
+            myPCS.firePropertyChange(SELECT_NODE, null, theDestination);
+        }
+    }
+
+    @Override
+    public void accessableNode(int[] theDestination) {
         boolean validity = validMoveRequest(theDestination);
         if (validity) {
             //do something
         }
-        myPCS.firePropertyChange(SELECT_NODE, null, validity);
+        myPCS.firePropertyChange(VALID_NODE, null, validity);
     }
 
 
@@ -69,9 +93,18 @@ public class Maze implements IMaze {
         //puts the nodes on the board
         for (int i = 0; i < myMazeDimension ; i++) {
             for (int j = 0; j < myMazeDimension ; j++) {
-                board[i][j] = new Node((new int[]{i, j}), false, false, 0);
+                board[i][j] = new Node((new int[]{i, j}), false, new ArrayList<>(), false, 0);
             }
         }
+
+        boardEntraceNExit(board);
+
+        boardConnecting(board);
+
+        return board;
+    }
+
+    private void boardEntraceNExit(Node[][] theBoard) {
         //puts the entrances on opposite sides of each other
         Random ran = new Random();
         int xOrY = ran.nextInt(2);
@@ -79,42 +112,38 @@ public class Maze implements IMaze {
         int otherWay = ran.nextInt(myMazeDimension);
 
         if (xOrY == 1) {
-            board[myMazeDimension-1][leftToRight] = board[myMazeDimension-1][leftToRight].designateExit();
-            board[0][otherWay] = board[0][otherWay].traversed();
+            theBoard[myMazeDimension-1][leftToRight] = theBoard[myMazeDimension-1][leftToRight].designateExit();
+            theBoard[0][otherWay] = theBoard[0][otherWay].traversed();
+            myPCS.firePropertyChange(SELECT_NODE, null, theBoard[0][otherWay].curPos());
             myExit = new int[]{myMazeDimension-1, leftToRight};
         } else {
-            board[myMazeDimension-1][leftToRight] = board[leftToRight][myMazeDimension-1].designateExit();
-            board[otherWay][0]= board[otherWay][0].traversed();
+            theBoard[leftToRight][myMazeDimension-1] = theBoard[leftToRight][myMazeDimension-1].designateExit();
+            theBoard[otherWay][0] = theBoard[otherWay][0].traversed();
+            myPCS.firePropertyChange(SELECT_NODE, null, theBoard[otherWay][0].curPos());
             myExit = new int[]{leftToRight, myMazeDimension-1};
         }
-
-        return board;
     }
 
-    private void boardConnecting() {
-        int amountOfLinks = 2;
-        int centerBreak = 8;
-
-        for (int i = 0; i < myMazeDimension; i++) {
-            for (int j = 0; j < myMazeDimension; j++) {
-                myConnectors.put(myMazeBoard[i][j], new ArrayList<>());
-            }
-        }
+    private void boardConnecting(Node[][] theBoard) {
+        final int amountOfLinks = 2;
+        final int centerBreak = 8;
 
         for (int i = 0; i < myMazeDimension; i++) {
             for (int j = 0; j < myMazeDimension; j++) {
                 int readThrough = 0;
                 int center = 0;
-                final List<List<Integer>> nodeValidity = findBoundOut(myMazeBoard[i][j]);
+                final List<int[]> nodeValidity = findBoundOut(theBoard[i][j]);
                 Random findLink = new Random();
 
                 while (readThrough != amountOfLinks && centerBreak != center) {
                     int ran = findLink.nextInt(nodeValidity.size());
-                    if (!myConnectors.get(myMazeBoard[i][j]).contains(nodeValidity.get(ran))) {
+                    if (!theBoard[i][j].introLinks().contains(nodeValidity.get(ran))) {
                         //update both nodes to show the relationship.
-                        myConnectors.get(myMazeBoard[i][j]).add(nodeValidity.get(ran));
-                        myConnectors.get(myMazeBoard[nodeValidity.get(ran).getFirst()]
-                                [nodeValidity.get(ran).getLast()]).add(List.of(i, j));
+                        theBoard[i][j] = theBoard[i][j].moreLink(nodeValidity.get(ran));
+                        theBoard[nodeValidity.get(ran)[0]][nodeValidity.get(ran)[1]] =
+                                theBoard[nodeValidity.get(ran)[0]][nodeValidity.get(ran)[1]].moreLink(new int[]{i,j});
+
+                        nodeValidity.remove(nodeValidity.get(ran));
                         readThrough++;
                     }
                     center++;
@@ -123,30 +152,30 @@ public class Maze implements IMaze {
         }
     }
 
-    private List<List<Integer>> findBoundOut(Node theSpacial) {
+    private List<int[]> findBoundOut(Node theSpacial) {
         //valid directions in terms of what around the node isn't out of bounds.
-        List<List<Integer>> validDirections = new ArrayList<>();
+        List<int[]> validDirections = new ArrayList<>();
 
         for (int[] malice : ALL_DIRECTIONS) {
-            if (malice[0] + theSpacial.myCoordinates[0] >= 0 &&
-                    malice[0] + theSpacial.myCoordinates[0] <= myMazeDimension - 1 &&
-                    malice[1] + theSpacial.myCoordinates[1] >= 0 &&
-                    malice[1] + theSpacial.myCoordinates[1] <= myMazeDimension - 1) {
-                validDirections.add(new ArrayList<>(List.of(malice[0] + theSpacial.myCoordinates[0],
-                        malice[1] + theSpacial.myCoordinates[1])));
+            if (malice[0] + theSpacial.curPos()[0] >= 0 &&
+                    malice[0] + theSpacial.curPos()[0] <= myMazeDimension - 1 &&
+                    malice[1] + theSpacial.curPos()[1] >= 0 &&
+                    malice[1] + theSpacial.curPos()[1] <= myMazeDimension - 1) {
+                validDirections.add(new int[]{malice[0] + theSpacial.curPos()[0],
+                        malice[1] + theSpacial.curPos()[1]});
             }
         }
 
         return validDirections;
     }
 
-    private boolean validMoveRequest(Node theDestination){
+    private boolean validMoveRequest(int[] theDestination){
         boolean traversable = false;
-        List<List<Integer>> connectedNodes = myConnectors.get(theDestination);
+        List<int[]> connectedNodes = myMazeBoard[theDestination[0]][theDestination[1]].introLinks();
 
-        for (List<Integer> within : connectedNodes) {
-            if (myMazeBoard[within.getFirst()][within.getLast()].hasTraversed()
-                    || theDestination.hasTraversed()) {
+        for (int[] within : connectedNodes) {
+            if (myMazeBoard[within[0]][within[1]].hasTraversed()
+                    || myMazeBoard[theDestination[0]][theDestination[1]].hasTraversed()) {
                 traversable = true;
             }
         }
