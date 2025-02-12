@@ -20,13 +20,13 @@ public class Maze implements IMaze {
 
     private final int myMazeDimension;
 
-    private QueryQA queryQA;
+    private final QueryQA queryQA;
 
     private int[] myExit;
 
     private int[] currentTriviaRoom;
 
-    private Node[][] myMazeBoard;
+    private final Node[][] myMazeBoard;
 
     public Maze() {
         this(DEFAULT_DIMENSION);
