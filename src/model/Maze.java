@@ -1,5 +1,6 @@
 package model;
 
+import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.*;
@@ -19,7 +20,11 @@ public class Maze implements IMaze {
 
     private final int myMazeDimension;
 
+    private QueryQA queryQA;
+
     private int[] myExit;
+
+    private int[] currentTriviaRoom;
 
     private Node[][] myMazeBoard;
 
@@ -31,6 +36,7 @@ public class Maze implements IMaze {
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
+        queryQA = QueryQA.getInstance();
     }
 
     public static IMaze getInstance() {
@@ -68,15 +74,54 @@ public class Maze implements IMaze {
         return myMazeDimension;
     }
 
+    // Logic to only move player if the question is already answered or if the user
+    // answers the question correctly.
     @Override
     public void moveToNode(int[] theDestination) {
         boolean validity = validMoveRequest(theDestination);
-        if (validity) {
-            myMazeBoard[theDestination[0]][theDestination[1]] =
-                    myMazeBoard[theDestination[0]][theDestination[1]].traversed();
-            myPCS.firePropertyChange(SELECT_NODE, null, theDestination);
+        if (!validity) {
+            return;
+        }
+        if (isTriviaRequired(theDestination)) {
+            currentTriviaRoom = theDestination;
+            myPCS.firePropertyChange("QUESTION_DISPLAY", null, theDestination);
+        } else {
+            movePlayer(theDestination);
         }
     }
+
+    // Check for if the room has been accessed.
+    private boolean isTriviaRequired(int[] position) {
+        return !myMazeBoard[position[0]][position[1]].hasTraversed() &&
+                myMazeBoard[position[0]][position[1]].problemAttempts() == 0;
+    }
+
+    private void movePlayer(int[] position) {
+        myMazeBoard[position[0]][position[1]] =
+                myMazeBoard[position[0]][position[1]].traversed();
+         myPCS.firePropertyChange(SELECT_NODE, null, position);
+    }
+
+    @Override
+    public void propertyChange(PropertyChangeEvent theEvent) {
+        if ("TRIVIA_ANSWER".equals(theEvent.getPropertyName())) {
+            String playerAnswer = (String) theEvent.getNewValue();
+            boolean correct = playerAnswer.equalsIgnoreCase(queryQA.getAnswer());
+            myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
+            if (correct) {
+                movePlayer(currentTriviaRoom);
+            } else {
+//                lockRoom(currentTriviaRoom);
+            }
+        }
+    }
+
+
+//    private void lockRoom(int[] position) {
+//        myMazeBoard[position[0]][position[1]].setLocked(true);
+//        myPCS.firePropertyChange("LOCK_ROOM", null, position);
+//    }
+
 
     @Override
     public void accessableNode(int[] theDestination) {
