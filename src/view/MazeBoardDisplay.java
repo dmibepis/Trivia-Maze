@@ -1,6 +1,7 @@
 package view;
 
 import model.IMaze;
+import model.Node;
 
 import javax.swing.*;
 import javax.swing.event.MouseInputAdapter;
@@ -13,7 +14,6 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Arrays;
 
 import static model.PropertyChangeController.*;
 
@@ -29,7 +29,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private int[] myLivePos = new int[2];
 
-    private List<int[]> myTraNodes = new ArrayList<>();
+//    private Node[][] myMazeBoard;
+
+    private final List<int[]> myTraNodes = new ArrayList<>();
 
     final int mySlots;
     final int mySpacingX;
@@ -41,6 +43,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     public MazeBoardDisplay(IMaze theSingleton) {
         super();
         mySingleton = theSingleton;
+//        myMazeBoard = mySingleton.getMazeNodes();
         notifyListener();
         settingUpComponent();
         mouseDetector();
@@ -66,11 +69,17 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     }
 
     private void drawNodes(Graphics2D the2D) {
+        int[] exitNode = mySingleton.getExit();
         for (int i = 1; i < mySlots; i += 2) {
             for (int j = 1; j < mySlots; j += 2) {
                 final Shape elipse = new Ellipse2D.Double(mySpacingX * j,
                         mySpacingY * i - (mySpacingY/2), mySpacingX, mySpacingY);
                 the2D.setColor(Color.BLUE);
+
+                if (exitNode[0] == j/2 && exitNode[1] == i/2) {
+                    the2D.setColor(Color.RED);
+                }
+
                 for (int[] within : myTraNodes) {
                     if (within[0] == j/2 && within[1] == i/2) {
                         the2D.setColor(Color.GREEN);
@@ -123,17 +132,26 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     @Override
     public void propertyChange(PropertyChangeEvent propertyChangeEvent) {
-        if (VALID_NODE.equals(propertyChangeEvent.getPropertyName())) {
-            movable = (boolean) propertyChangeEvent.getNewValue();
-            repaint();
+        switch (propertyChangeEvent.getPropertyName()) {
+            case VALID_NODE:
+                movable = (boolean) propertyChangeEvent.getNewValue();
+                repaintNode(myLivePos[0], myLivePos[1]);
+                break;
+            case SELECT_NODE:
+                myTraNodes.add((int[]) propertyChangeEvent.getNewValue());
+                repaintNode(myTraNodes.getLast()[0],
+                        myTraNodes.getLast()[1]);
+                break;
+            case NEW_GAME:
+                repaint();
+                break;
         }
-        if (SELECT_NODE.equals(propertyChangeEvent.getPropertyName())) {
-            myTraNodes.add((int[]) propertyChangeEvent.getNewValue());
-            repaint();
-        }
-        if (NEW_GAME.equals(propertyChangeEvent.getPropertyName())) {
-            repaint();
-        }
+    }
+
+    private void repaintNode(int x, int y) {
+        int repaintX = x * mySpacingX;
+        int repaintY = y * mySpacingY;
+        repaint(repaintX, repaintY, mySpacingX, mySpacingY);
     }
 
     class localPanelMouse extends MouseInputAdapter {
@@ -147,9 +165,12 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     if (j == theEvent.getX() / mySpacingX &&
                             mySpacingY * i - (mySpacingY/2) < theEvent.getY() &&
                             mySpacingY * i + (mySpacingY/2) > theEvent.getY()) {
-                        mySingleton.moveToNode(new int[]{(theEvent.getX() / mySpacingX)/2,
-                                (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
-                                        - (mySpacingY/2))/mySpacingY) / 2});
+                        int gridX = theEvent.getX() / mySpacingX;
+                        int gridY = theEvent.getY() / mySpacingY;
+
+                        if (gridX % 2 == 1 && gridY % 2 == 1) {
+                            mySingleton.moveToNode(new int[]{gridX / 2, gridY / 2});
+                        }
                         break;
                     }
                 }
