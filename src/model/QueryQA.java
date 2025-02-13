@@ -27,14 +27,14 @@ import java.util.Scanner;
 public class QueryQA {
 
     /** Holds the one instance of QueryQA. */
-    private static final QueryQA INSTANCE_OF_QUERYQA = new QueryQA();
-
-    /** Path to the database file. */
-    private static final String URL = "jdbc:sqlite:dataBase\\model_data.db";
+    private static final QueryQA INSTANCE_OF_QUERYQA;
 
     /** For producing random integers to randomly pick from database tables
      *  to query, and randomly pick which row in that table to query.  */
-    private static final Random RANDOM_INTEGER = new Random();
+    private static final Random RANDOM_INTEGER;
+
+    /** Path to the database file. */
+    private static final String URL = "jdbc:sqlite:dataBase\\model_data.db";
 
     /** Table in model_data.db. */
     private static final String TABLE_1 = "HistoryQA";
@@ -57,12 +57,18 @@ public class QueryQA {
     /** Used to receive the answer from the database. */
     private String myAnswerQueried = "NO ANSWER WAS GENERATED";
 
+    static {
+        RANDOM_INTEGER = new Random();
+        INSTANCE_OF_QUERYQA = new QueryQA();
+    }
+
     /** Prevents instantiation. */
     private QueryQA() {
         super();
+        if (++myInstanceCount >= 2)
+            throw new RuntimeException("second instance of QueryQA created");
     }
 
-    // TODO find a way to not return null.
     /**
      *  Creates one instance of QueryQA.
      *
@@ -70,7 +76,7 @@ public class QueryQA {
      *         than one instance is created.
      */
     public static QueryQA getInstance() {
-        return ++myInstanceCount < 2  ? INSTANCE_OF_QUERYQA : null;
+        return INSTANCE_OF_QUERYQA;
     }
 
     /**
@@ -85,8 +91,9 @@ public class QueryQA {
                 + DATABASE_TABLES[RANDOM_INTEGER.nextInt(3)] + " WHERE questionID = ?";
         try (final Connection questionAnswerDB
                      = Objects.requireNonNull(DriverManager.getConnection(URL),
-                "database path was null.")) {
-            final PreparedStatement statement = questionAnswerDB.prepareStatement(columnsToQuery);
+                "database path was null.");
+             final PreparedStatement statement = questionAnswerDB.prepareStatement(columnsToQuery)) {
+
             statement.setInt(1, RANDOM_INTEGER.nextInt(20) + 1);
             final ResultSet resultSet = statement.executeQuery();
 
@@ -94,9 +101,9 @@ public class QueryQA {
                 myQuestionQueried = resultSet.getString("theQuestions");
                 myAnswerQueried = resultSet.getString("theAnswers");
             }
-
+            resultSet.close();
         } catch (final SQLException theError) {
-            LoggerManager.showInfo(theError.getMessage());
+            LoggerManager.showWarning(theError.getMessage());
         }
     }
 
@@ -220,12 +227,6 @@ public class QueryQA {
             LoggerManager.showInfo("insert data completed.");
         }
 
-        // TODO perhaps use separate lists instead to capture the questions
-        //  and answers in readFile(), then in the insertData()
-        //  iterate through the lists along with the myRowCount
-        //  to insert the data in a cleaner fashion (Note this would take
-        //  up more space, maybe a priority queue could help here?).
-
         /**
          *  Reads the contents of a text file (example shown in history_Q_and_A.txt
          *  under dataBase dir) containing the questions and answers based
@@ -241,7 +242,7 @@ public class QueryQA {
         private static void readFileInputData(final PreparedStatement theStatement)
                 throws FileNotFoundException, SQLException {
             final Scanner readFile = new Scanner(
-                    new File("dataBase\\history_Q&A.txt"));
+                    new File("dataBase\\history_Q_and_A.txt"));
             StringBuilder question = new StringBuilder();
             StringBuilder answer = new StringBuilder();
             StringBuilder accumulator = new StringBuilder();
