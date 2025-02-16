@@ -154,6 +154,11 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     }
                 }
             }
+
+            if (theEvent.getButton() ==3) {
+                myTraNodes.clear();
+                mySingleton.resetGame();
+            }
         }
 
         @Override

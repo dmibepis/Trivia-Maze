@@ -3,7 +3,10 @@ package modelTest;
 import static org.junit.jupiter.api.Assertions.*;
 
 import model.Maze;
+import model.QueryQA;
 import org.junit.jupiter.api.Test;
+
+import javax.management.Query;
 
 public class DummyModelTestDeleteLater {
 
@@ -13,6 +16,17 @@ public class DummyModelTestDeleteLater {
 
         testStructure.getExit();
 
+    }
+
+    @Test
+    public void dbTest() {
+        QueryQA testStructure = QueryQA.getInstance();
+
+        testStructure.queryRandom();
+
+        System.out.println(testStructure.getQuestion());
+
+        System.out.println(testStructure.getAnswer());
     }
 
 }

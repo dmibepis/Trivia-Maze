@@ -21,7 +21,7 @@ public class Maze implements IMaze {
 
     private int[] myExit;
 
-    private Node[][] myMazeBoard;
+    private final Node[][] myMazeBoard;
 
     public Maze() {
         this(DEFAULT_DIMENSION);
