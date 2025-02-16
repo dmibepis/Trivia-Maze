@@ -1,50 +1,79 @@
 package view;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.Timer;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+
 import model.IMaze;
 import model.Maze;
 
-public class MazeDisplay extends JFrame {
-    protected Timer timer;
+import static model.PropertyChangeController.NEW_GAME;
+
+public class MazeDisplay extends JFrame implements PropertyChangeListener {
+
+    private static final int DELAY = 1;
+
+    private final Timer myTimer;
+
     protected Dimension myDimension;
+
     private JFrame myFrame;
+
+    private JPanel myExternalMainPanel;
+
+    private TimerElapse myTimerPanel;
 
     private static final IMaze MAZE_BOARD = Maze.getInstance();
 
     public MazeDisplay() {
         super();
         myDimension = new Dimension(900, 600);
-        //this.timer = new
+        myTimer = new Timer(DELAY, null);
+        setUpComponents();
         setupFrame();
     }
 
-    private void setupFrame() {
+    private void setUpComponents() {
+        myExternalMainPanel = new JPanel(new BorderLayout());
 
+        JPanel placeholderPanel = new MazeBoardDisplay(MAZE_BOARD);
+        myExternalMainPanel.add(placeholderPanel, BorderLayout.CENTER);
+
+        JPanel placeholderPanel2 = new JPanel();
+        placeholderPanel2.setPreferredSize(new Dimension(200, 200));
+        placeholderPanel2.setBackground(Color.BLACK);
+        myExternalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
+
+        JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        myTimerPanel = new TimerElapse(myTimer);
+        featuresPanel.add(myTimerPanel);
+        myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
+    }
+
+    private void setupFrame() {
         myFrame = new JFrame("Trivia Maze");
 
         myFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        myFrame.setPreferredSize(myDimension);
-        myFrame.setLayout(new BorderLayout());
         myFrame.setResizable(false);
-
-        JPanel externalMainPanel = new JPanel(new BorderLayout());
-
-        JPanel placeholderPanel = new MazeBoardDisplay(MAZE_BOARD);
-        externalMainPanel.add(placeholderPanel, BorderLayout.WEST);
-
-        JPanel placeholderPanel2 = new JPanel();
-        placeholderPanel2.setPreferredSize(new Dimension(300, 600));
-        placeholderPanel2.setBackground(Color.BLACK);
-        externalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
-
+        MAZE_BOARD.addPropertyChangeListener(myTimerPanel);
+        MAZE_BOARD.addPropertyChangeListener(this);
         MAZE_BOARD.resetGame();
-
-        myFrame.add(externalMainPanel);
-
+        myFrame.add(myExternalMainPanel);
         myFrame.pack();
         myFrame.setLocationRelativeTo(null);
         myFrame.setVisible(true);
     }
 
+    @Override
+    public void propertyChange(final PropertyChangeEvent theEvent) {
+        if (NEW_GAME.equals(theEvent.getPropertyName())) {
+            myTimer.start();
+        }
+    }
 }
