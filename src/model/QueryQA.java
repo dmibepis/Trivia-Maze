@@ -26,15 +26,14 @@ import java.util.Scanner;
  */
 public class QueryQA {
 
-    /** Holds the one instance of QueryQA. */
-    private static final QueryQA INSTANCE_OF_QUERYQA = new QueryQA();
+    /** For producing random integers to randomly pick from database tables
+     *  to query, and randomly pick which row in that table to query.  */
+    private static final Random RANDOM_INTEGER = new Random();
+
 
     /** Path to the database file. */
     private static final String URL = "jdbc:sqlite:dataBase\\model_data.db";
 
-    /** For producing random integers to randomly pick from database tables
-     *  to query, and randomly pick which row in that table to query.  */
-    private static final Random RANDOM_INTEGER = new Random();
 
     /** Table in model_data.db. */
     private static final String TABLE_1 = "HistoryQA";
@@ -48,8 +47,11 @@ public class QueryQA {
     /** Holds the tables in model_data.db */
     private static final String[] DATABASE_TABLES = {TABLE_1, TABLE_2, TABLE_3};
 
+    /** Holds the one instance of QueryQA. */
+    private static final QueryQA INSTANCE_OF_QUERYQA = new QueryQA();
+
     /** To count instances of QueryQA created. */
-    private static int myInstanceCount;
+    private static int myInstanceCount = 0;
 
     /** Used to receive the question from database. */
     private String myQuestionQueried = "NO QUESTION WAS GENERATED";
@@ -60,9 +62,10 @@ public class QueryQA {
     /** Prevents instantiation. */
     private QueryQA() {
         super();
+        queryRandom();
     }
 
-    // TODO find a way to not return null.
+    // TODO find a way to not return null. Fixed I believe -Eric
     /**
      *  Creates one instance of QueryQA.
      *
@@ -70,7 +73,11 @@ public class QueryQA {
      *         than one instance is created.
      */
     public static QueryQA getInstance() {
-        return ++myInstanceCount < 2  ? INSTANCE_OF_QUERYQA : null;
+        if (myInstanceCount == 0) {
+            myInstanceCount++;
+            return INSTANCE_OF_QUERYQA;
+        }
+        return INSTANCE_OF_QUERYQA;
     }
 
     /**

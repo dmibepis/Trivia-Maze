@@ -30,13 +30,12 @@ public class MazeDisplay extends JFrame {
 
         JPanel externalMainPanel = new JPanel(new BorderLayout());
 
-        JPanel placeholderPanel = new MazeBoardDisplay(MAZE_BOARD);
-        externalMainPanel.add(placeholderPanel, BorderLayout.WEST);
+        JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
+        externalMainPanel.add(mazePanel, BorderLayout.WEST);
 
-        JPanel placeholderPanel2 = new JPanel();
-        placeholderPanel2.setPreferredSize(new Dimension(300, 600));
-        placeholderPanel2.setBackground(Color.BLACK);
-        externalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
+        JPanel triviaPanel = new MazeTriviaDisplay(MAZE_BOARD);
+        triviaPanel.setPreferredSize(new Dimension(300, 600));
+        externalMainPanel.add(triviaPanel, BorderLayout.EAST);
 
         MAZE_BOARD.resetGame();
 
