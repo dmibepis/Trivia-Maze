@@ -50,11 +50,7 @@ public class TimerElapse extends JPanel implements PropertyChangeListener {
 
     private static final int SEC_PER_MIN = 60;
 
-    private static final int MINUTE_MAX = 1440;
-
     private static final char SEPARATOR = ':';
-
-    private final JPanel myContainTimer = new JPanel();
 
     private static final DecimalFormat MILLISECOND
             = new DecimalFormat("000 ms");
@@ -65,16 +61,13 @@ public class TimerElapse extends JPanel implements PropertyChangeListener {
     private static final DecimalFormat MINUTE
             = new DecimalFormat("00 min");
 
+    private final JPanel myContainTimer = new JPanel();
+
     private final Timer myTimer;
 
     private JLabel myTimerLabel;
 
-    private long myMillisecond = 0;
-
-    private long mySecond = 0;
-
-    private int myMinute = 0;
-
+    private long myMillisecond;
 
     public TimerElapse(final Timer theTimer) {
         super(new BorderLayout());
@@ -106,8 +99,6 @@ public class TimerElapse extends JPanel implements PropertyChangeListener {
         add(myContainTimer, BorderLayout.CENTER);
     }
 
-
-
     private void makeBorder() {
         final TitledBorder title = BorderFactory.createTitledBorder(
                 BORDER,
@@ -120,18 +111,13 @@ public class TimerElapse extends JPanel implements PropertyChangeListener {
     }
 
     private void handleTimerLabel() {
-        myMillisecond =  myMillisecond == MILLIS_PER_SEC ? 1 : ++myMillisecond;
+        final short timeToAdd = 14;
+        final int msInOneMinute = 60000;
+        myMillisecond += timeToAdd;
 
-        if (myMillisecond % MILLIS_PER_SEC == 0) {
-            mySecond++;
-            if (mySecond % SEC_PER_MIN == 0) {
-                myMinute++;
-            }
-        }
-
-        myTimerLabel.setText(MINUTE.format(myMinute % MINUTE_MAX) +
-                SEPARATOR + SECOND.format(mySecond % SEC_PER_MIN) +
-                SEPARATOR + MILLISECOND.format(myMillisecond % MILLIS_PER_SEC));
+        myTimerLabel.setText(MINUTE.format(myMillisecond / msInOneMinute)
+                + SEPARATOR + SECOND.format((myMillisecond / MILLIS_PER_SEC) % SEC_PER_MIN)
+                + SEPARATOR + MILLISECOND.format(myMillisecond % MILLIS_PER_SEC));
     }
 
     @Override
