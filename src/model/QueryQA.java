@@ -88,12 +88,12 @@ public class QueryQA {
      */
     public void queryRandom() {
         final String columnsToQuery = "SELECT theQuestions, theAnswers FROM "
-                + DATABASE_TABLES[RANDOM_INTEGER.nextInt(3)] + " WHERE questionID = ?";
+                + DATABASE_TABLES[RANDOM_INTEGER.nextInt(DATABASE_TABLES.length)]
+                + " WHERE questionID = ?";
         try (final Connection questionAnswerDB
                      = Objects.requireNonNull(DriverManager.getConnection(URL),
                 "database path was null.");
              final PreparedStatement statement = questionAnswerDB.prepareStatement(columnsToQuery)) {
-
             statement.setInt(1, RANDOM_INTEGER.nextInt(20) + 1);
             final ResultSet resultSet = statement.executeQuery();
 
