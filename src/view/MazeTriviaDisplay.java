@@ -11,7 +11,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
 public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener {
-    private static final Dimension DIMENSION = new Dimension(600,600);
+    private static final Dimension DIMENSION = new Dimension(300,600);
 
     private final QueryQA queryQA;
     private final JLabel questionLabel;
@@ -22,7 +22,7 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
     public MazeTriviaDisplay(PropertyChangeController gameController) {
         queryQA = QueryQA.getInstance();
 
-        setPreferredSize(new Dimension(300, 600));
+        setPreferredSize(DIMENSION);
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
