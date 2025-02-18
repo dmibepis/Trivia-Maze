@@ -49,7 +49,7 @@ public class QueryQA {
     private static final String[] DATABASE_TABLES = {TABLE_1, TABLE_2, TABLE_3};
 
     /** To count instances of QueryQA created. */
-    private static int myInstanceCount;
+    private static int myInstanceCount = 0;
 
     /** Used to receive the question from database. */
     private String myQuestionQueried = "NO QUESTION WAS GENERATED";
