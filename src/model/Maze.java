@@ -126,9 +126,6 @@ public class Maze implements IMaze {
     @Override
     public void accessableNode(int[] theDestination) {
         boolean validity = validMoveRequest(theDestination);
-        if (validity) {
-            //do something
-        }
         myPCS.firePropertyChange(VALID_NODE, null, validity);
     }
 

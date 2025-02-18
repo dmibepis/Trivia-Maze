@@ -72,19 +72,24 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         int[] exitNode = mySingleton.getExit();
         for (int i = 1; i < mySlots; i += 2) {
             for (int j = 1; j < mySlots; j += 2) {
+                //use the calculations from these when adjusting nodes since it was calculated by Y offset.
                 final Shape elipse = new Ellipse2D.Double(mySpacingX * j,
                         mySpacingY * i - (mySpacingY/2), mySpacingX, mySpacingY);
                 the2D.setColor(Color.BLUE);
 
+                //colors the exit node differently.
                 if (exitNode[0] == j/2 && exitNode[1] == i/2) {
                     the2D.setColor(Color.RED);
                 }
 
+                //colors the traversed nodes differently.
                 for (int[] within : myTraNodes) {
                     if (within[0] == j/2 && within[1] == i/2) {
                         the2D.setColor(Color.GREEN);
                     }
                 }
+
+                //colors the current node hovered over and if it can be traversed.
                 if (mouseIn && j/2 == myLivePos[0] && i/2 == myLivePos[1]) {
                     if (movable) {
                         the2D.setColor(Color.YELLOW);
@@ -92,6 +97,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                         the2D.setColor(Color.RED);
                     }
                 }
+
                 the2D.fill(elipse);
                 the2D.draw(elipse);
             }
@@ -101,6 +107,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     private void drawLinks(Graphics2D theLinkage) {
         for (int i = 1; i < mySlots; i += 2) {
             for (int j = 1; j < mySlots; j += 2) {
+                //checks the maze for connections with current node to use.
                 final ArrayList<int[]> nodesToConnect =
                         (ArrayList<int[]>) mySingleton.connectionsWith(new int[]{j/2, i/2});
 
@@ -135,12 +142,14 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         switch (propertyChangeEvent.getPropertyName()) {
             case VALID_NODE:
                 movable = (boolean) propertyChangeEvent.getNewValue();
-                repaintNode(myLivePos[0], myLivePos[1]);
+                repaint();
+//                repaintNode(myLivePos[0], myLivePos[1]);
                 break;
             case SELECT_NODE:
                 myTraNodes.add((int[]) propertyChangeEvent.getNewValue());
-                repaintNode(myTraNodes.getLast()[0],
-                        myTraNodes.getLast()[1]);
+                repaint();
+//                repaintNode(myTraNodes.getLast()[0],
+//                        myTraNodes.getLast()[1]);
                 break;
             case NEW_GAME:
                 repaint();
@@ -175,7 +184,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     }
                 }
             }
-
+            //testing purposes (right click)
             if (theEvent.getButton() ==3) {
                 myTraNodes.clear();
                 mySingleton.resetGame();

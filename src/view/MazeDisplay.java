@@ -34,7 +34,6 @@ public class MazeDisplay extends JFrame {
         externalMainPanel.add(mazePanel, BorderLayout.WEST);
 
         JPanel triviaPanel = new MazeTriviaDisplay(MAZE_BOARD);
-        triviaPanel.setPreferredSize(new Dimension(300, 600));
         externalMainPanel.add(triviaPanel, BorderLayout.EAST);
 
         MAZE_BOARD.resetGame();
