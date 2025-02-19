@@ -51,6 +51,9 @@ public class QueryQA {
     /** To count instances of QueryQA created. */
     private static int myInstanceCount = 0;
 
+    /** Used to store Question Type (MC, SA, T/F) */
+    private String myQuestionType = "Unknown";
+
     /** Used to receive the question from database. */
     private String myQuestionQueried = "NO QUESTION WAS GENERATED";
 
@@ -79,13 +82,13 @@ public class QueryQA {
         return INSTANCE_OF_QUERYQA;
     }
 
-    /**
-     *  Generates a random question answer pair, with respect
-     *  to one another, from the database. This method should be
-     *  used in tandem with getQuestion() and getAnswer(). Using this
-     *  solely as a means to get the question and answer will not
-     *  suffice.
-     */
+//    /**
+//     *  Generates a random question answer pair, with respect
+//     *  to one another, from the database. This method should be
+//     *  used in tandem with getQuestion() and getAnswer(). Using this
+//     *  solely as a means to get the question and answer will not
+//     *  suffice.
+//     */
     public void queryRandom() {
         final String columnsToQuery = "SELECT theQuestions, theAnswers FROM "
                 + DATABASE_TABLES[RANDOM_INTEGER.nextInt(DATABASE_TABLES.length)]
@@ -98,7 +101,9 @@ public class QueryQA {
             final ResultSet resultSet = statement.executeQuery();
 
             if (resultSet.next()) {
-                myQuestionQueried = resultSet.getString("theQuestions");
+                String rawQuestion = resultSet.getString("theQuestions");
+                myQuestionType = parseQuestionType(rawQuestion);
+                myQuestionQueried = stripQuestionTypePrefix(rawQuestion, myQuestionType);
                 myAnswerQueried = resultSet.getString("theAnswers");
             }
             resultSet.close();
@@ -106,6 +111,38 @@ public class QueryQA {
             LoggerManager.showWarning(theError.getMessage());
         }
     }
+
+    public static String parseQuestionType(final String fullQuestionText) {
+        String[] lines = fullQuestionText.split("\\n");
+        if (lines.length >= 2) {
+            String firstLine = lines[0].trim();
+            String secondLine = lines[1].trim();
+            if (firstLine.equalsIgnoreCase("Question")) {
+                if (secondLine.equalsIgnoreCase("True/False")) {
+                    return "True/False";
+                } else if (secondLine.equalsIgnoreCase("Multiple Choice")) {
+                    return "Multiple Choice";
+                } else if (secondLine.equalsIgnoreCase("Short Answer")) {
+                    return "Short Answer";
+                }
+            }
+        }
+        return "Unknown";
+    }
+
+    public static String stripQuestionTypePrefix(final String fullQuestionText, final String questionType) {
+        String[] lines = fullQuestionText.split("\\n");
+        if (lines.length > 2) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 2; i < lines.length; i++) {
+                sb.append(lines[i]).append("\n");
+            }
+            return sb.toString().trim();
+        }
+        return fullQuestionText;
+    }
+
+    public String getQuestionType() { return myQuestionType; }
 
     /**
      *  Gets the question that was randomly
