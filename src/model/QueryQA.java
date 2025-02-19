@@ -153,10 +153,30 @@ public class QueryQA {
      * @return the generated question after queryRandom()
      *         was performed.
      */
-    public String getQuestion() {
-        return myQuestionQueried;
-    }
+    public String getQuestion() { return myQuestionQueried; }
 
+    public String getQuestionNoAnswer() {
+            // Start with the stored question text (already trimmed if needed)
+            String question = myQuestionQueried.trim();
+
+            // Split the text into lines
+            String[] lines = question.split("\\n");
+            StringBuilder questionOnly = new StringBuilder();
+
+            // Iterate over each line and stop once a line starts with "A" or "-"
+            for (String line : lines) {
+                String trimmed = line.trim();
+                // If a line begins with "A" or "-" then assume it's the start of the answer choices.
+                if (trimmed.startsWith("A") || trimmed.startsWith("-")) {
+                    break;
+                }
+                // Otherwise, append the line to the question text.
+                questionOnly.append(trimmed).append(" ");
+            }
+
+            // Return the accumulated question text (trimmed)
+            return questionOnly.toString().trim();
+    }
     /**
      *  Gets the answer that was randomly
      *  generated from queryRandom(), if queryRandom()

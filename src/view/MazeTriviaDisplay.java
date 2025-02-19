@@ -12,6 +12,7 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
     private static final Dimension DIMENSION = new Dimension(600,600);
 
     private final QueryQA queryQA;
+
     private final JLabel questionLabel;
     private final JTextField shortAnswerField;
     private final JButton submitButton;
@@ -36,6 +37,7 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
         gameController.addPropertyChangeListener(this);
+
 
         // UI Components
         questionLabel = new JLabel("Move to a room to get a trivia question!", SwingConstants.CENTER);
@@ -105,13 +107,10 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
     public void propertyChange(PropertyChangeEvent evt) {
         if ("QUESTION_DISPLAY".equals(evt.getPropertyName())) {
             queryQA.queryRandom();
-            String fullQuestion = queryQA.getQuestion();
+            String fullQuestion = queryQA.getQuestionNoAnswer();
+            System.out.println(fullQuestion);
             feedbackLabel.setText("");
-            String questionType = QueryQA.getInstance().getQuestionType();
-            System.out.print(questionType);
-            if ("Multiple Choice".equals(questionType)) {
-                fullQuestion = QueryQA.stripQuestionTypePrefix(fullQuestion, questionType);
-            }
+            String questionType = queryQA.getQuestionType();
             questionLabel.setText(fullQuestion);
 
             // Clear All Answers
