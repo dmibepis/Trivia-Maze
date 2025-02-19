@@ -3,30 +3,46 @@ package model;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.*;
 import java.util.*;
 
 public class Maze implements IMaze {
 
+    /** Gives all possible directions traversable */
     private static final int[][] ALL_DIRECTIONS =
             {{1,1},{1,0},{0,1},
             {-1,0},{0,-1},{-1,1},
             {1,-1},{-1,-1}};
 
+    private static final long serialversionUID = 98314571L;
+
+    /** Default dimension if no dimension is called */
     private static final int DEFAULT_DIMENSION = 5;
 
-    private static final IMaze USABLE_MAZE = new Maze();
+    /** The instance of maze to be used as a singleton */
+    private static IMaze USABLE_MAZE = new Maze();
 
+    private static boolean LOAD_FLAG = false;
+
+    /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
 
+    /** Keeps what is instantiated by default dimension or given value */
     private final int myMazeDimension;
 
+    /** Calls on the query model */
     private final QueryQA queryQA;
 
+    /** Gives the exit to the maze via array */
     private int[] myExit;
 
+    /** Gives the current node that the question is being displayed for */
     private int[] currentTriviaRoom;
 
+    /** The board with all the nodes attached */
     private final Node[][] myMazeBoard;
+
+    private final List<int[]> myTraversed;
 
     public Maze() {
         this(DEFAULT_DIMENSION);
@@ -37,6 +53,7 @@ public class Maze implements IMaze {
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
         queryQA = QueryQA.getInstance();
+        myTraversed = new ArrayList<>();
     }
 
     public static IMaze getInstance() {
@@ -45,6 +62,8 @@ public class Maze implements IMaze {
 
     @Override
     public void resetGame() {
+        myPCS.firePropertyChange(NEW_GAME, null, true);
+
         for (Node[] receive : myMazeBoard) {
             for (Node input : receive) {
                 int[] hold = input.curPos();
@@ -55,8 +74,6 @@ public class Maze implements IMaze {
         boardEntraceNExit(myMazeBoard);
 
         boardConnecting(myMazeBoard);
-
-        myPCS.firePropertyChange(NEW_GAME, null, true);
     }
 
     @Override
@@ -67,6 +84,11 @@ public class Maze implements IMaze {
     @Override
     public int[] getExit() {
         return myExit;
+    }
+
+    @Override
+    public List<int[]> getTraversed() {
+        return myTraversed;
     }
 
     @Override
@@ -88,6 +110,43 @@ public class Maze implements IMaze {
         } else {
             movePlayer(theDestination);
         }
+    }
+
+    @Override
+    public void saveGame(String theName) throws IOException, ClassNotFoundException {
+        serializeInstance(theName);
+    }
+
+    @Override
+    public void loadGame(String theName) throws IOException, ClassNotFoundException {
+        deSerializeInstance(theName);
+    }
+
+    private void serializeInstance(String theFileName) throws IOException, ClassNotFoundException {
+        try {
+            FileOutputStream file = new FileOutputStream(theFileName + ".obj");
+            ObjectOutputStream toSave = new ObjectOutputStream(file);
+
+            toSave.writeObject(USABLE_MAZE);
+
+            toSave.close();
+            file.close();
+        } catch (IOException iOE) {
+            iOE.printStackTrace();
+        }
+    }
+
+    private void deSerializeInstance(String theFileName) throws IOException, ClassNotFoundException {
+        FileInputStream file = new FileInputStream(theFileName + ".obj");
+        ObjectInputStream toLoad = new ObjectInputStream(file);
+
+        toLoad.readObject();
+
+        toLoad.close();
+        file.close();
+
+        USABLE_MAZE = (IMaze) toLoad.readObject();
+        myPCS.firePropertyChange(NEW_GAME, null, true);
     }
 
     // Check for if the room has been accessed.
@@ -156,11 +215,13 @@ public class Maze implements IMaze {
         if (xOrY == 1) {
             theBoard[myMazeDimension-1][leftToRight] = theBoard[myMazeDimension-1][leftToRight].designateExit();
             theBoard[0][otherWay] = theBoard[0][otherWay].traversed();
+            myTraversed.add(theBoard[0][otherWay].curPos());
             myPCS.firePropertyChange(SELECT_NODE, null, theBoard[0][otherWay].curPos());
             myExit = new int[]{myMazeDimension-1, leftToRight};
         } else {
             theBoard[leftToRight][myMazeDimension-1] = theBoard[leftToRight][myMazeDimension-1].designateExit();
             theBoard[otherWay][0] = theBoard[otherWay][0].traversed();
+            myTraversed.add(theBoard[otherWay][0].curPos());
             myPCS.firePropertyChange(SELECT_NODE, null, theBoard[otherWay][0].curPos());
             myExit = new int[]{leftToRight, myMazeDimension-1};
         }

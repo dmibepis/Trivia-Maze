@@ -1,11 +1,12 @@
 package model;
 
 import java.beans.PropertyChangeListener;
+import java.io.Serializable;
 
 /**
  * Credit: Taken from the tetris project from TCSS 305.
  */
-public interface PropertyChangeController {
+public interface PropertyChangeController extends Serializable {
     /**
      * A node was quried of a user action on it to move to that node.
      */

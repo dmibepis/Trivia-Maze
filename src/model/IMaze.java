@@ -1,6 +1,9 @@
 package model;
 
 import java.beans.PropertyChangeEvent;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.util.List;
 
 public interface IMaze extends PropertyChangeController {
@@ -9,8 +12,15 @@ public interface IMaze extends PropertyChangeController {
 
     List<int[]> connectionsWith(int[] theLocate);
 
+    void saveGame(String theName) throws IOException, ClassNotFoundException;
+
+    void loadGame(String theName) throws IOException, ClassNotFoundException;
+
     void propertyChange(PropertyChangeEvent theEvent);
     int[] getExit();
+
+    List<int[]> getTraversed();
+
     int getDimension();
     void moveToNode(int[] theDestination);
 

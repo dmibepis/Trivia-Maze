@@ -1,8 +1,6 @@
 package view;
 
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.Timer;
+import javax.swing.*;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -22,6 +20,8 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
     private final Timer myTimer;
 
     protected Dimension myDimension;
+
+    private JMenuBar myFileTab;
 
     private JFrame myFrame;
 
@@ -45,15 +45,15 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         JPanel placeholderPanel = new MazeBoardDisplay(MAZE_BOARD);
         myExternalMainPanel.add(placeholderPanel, BorderLayout.CENTER);
 
-        JPanel placeholderPanel2 = new JPanel();
-        placeholderPanel2.setPreferredSize(new Dimension(200, 200));
-        placeholderPanel2.setBackground(Color.BLACK);
+        JPanel placeholderPanel2 = new MazeTriviaDisplay(MAZE_BOARD);
         myExternalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
 
         JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         myTimerPanel = new TimerElapse(myTimer);
         featuresPanel.add(myTimerPanel);
         myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
+
+        myFileTab = new MazeMenu(MAZE_BOARD);
     }
 
     private void setupFrame() {
@@ -61,8 +61,21 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
         myFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         myFrame.setResizable(false);
+
+
+        JPanel externalMainPanel = new JPanel(new BorderLayout());
+
+        JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
+        externalMainPanel.add(mazePanel, BorderLayout.WEST);
+
+        JPanel triviaPanel = new MazeTriviaDisplay(MAZE_BOARD);
+        externalMainPanel.add(triviaPanel, BorderLayout.EAST);
+
+        myFrame.setJMenuBar(myFileTab);
+
         MAZE_BOARD.addPropertyChangeListener(myTimerPanel);
         MAZE_BOARD.addPropertyChangeListener(this);
+
         MAZE_BOARD.resetGame();
         myFrame.add(myExternalMainPanel);
         myFrame.pack();

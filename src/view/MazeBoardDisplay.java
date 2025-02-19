@@ -152,6 +152,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 //                        myTraNodes.getLast()[1]);
                 break;
             case NEW_GAME:
+                myTraNodes.clear();
                 repaint();
                 break;
         }
