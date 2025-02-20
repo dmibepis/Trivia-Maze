@@ -49,11 +49,11 @@ public class Maze implements IMaze {
     }
 
     public Maze(int theDimensions) {
+        myTraversed = new ArrayList<>();
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
         queryQA = QueryQA.getInstance();
-        myTraversed = new ArrayList<>();
     }
 
     public static IMaze getInstance() {

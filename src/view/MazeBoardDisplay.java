@@ -160,7 +160,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private void repaintNode(int x, int y) {
         int repaintX = x * mySpacingX;
-        int repaintY = y * mySpacingY;
+        int repaintY = mySpacingY * y - (mySpacingY/2);
         repaint(repaintX, repaintY, mySpacingX, mySpacingY);
     }
 
@@ -175,12 +175,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     if (j == theEvent.getX() / mySpacingX &&
                             mySpacingY * i - (mySpacingY/2) < theEvent.getY() &&
                             mySpacingY * i + (mySpacingY/2) > theEvent.getY()) {
-                        int gridX = theEvent.getX() / mySpacingX;
-                        int gridY = theEvent.getY() / mySpacingY;
-
-                        if (gridX % 2 == 1 && gridY % 2 == 1) {
-                            mySingleton.moveToNode(new int[]{gridX / 2, gridY / 2});
-                        }
+                        mySingleton.moveToNode(new int[]{(theEvent.getX() / mySpacingX)/2,
+                                    (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
+                                            - (mySpacingY/2))/mySpacingY) / 2});
                         break;
                     }
                 }

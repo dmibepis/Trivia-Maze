@@ -51,6 +51,9 @@ public class QueryQA {
     /** To count instances of QueryQA created. */
     private static int myInstanceCount;
 
+    /** Used to store Question Type (MC, SA, T/F) */
+    private String myQuestionType = "Unknown";
+
     /** Used to receive the question from database. */
     private String myQuestionQueried = "NO QUESTION WAS GENERATED";
 
@@ -79,26 +82,28 @@ public class QueryQA {
         return INSTANCE_OF_QUERYQA;
     }
 
-    /**
-     *  Generates a random question answer pair, with respect
-     *  to one another, from the database. This method should be
-     *  used in tandem with getQuestion() and getAnswer(). Using this
-     *  solely as a means to get the question and answer will not
-     *  suffice.
-     */
+//    /**
+//     *  Generates a random question answer pair, with respect
+//     *  to one another, from the database. This method should be
+//     *  used in tandem with getQuestion() and getAnswer(). Using this
+//     *  solely as a means to get the question and answer will not
+//     *  suffice.
+//     */
     public void queryRandom() {
         final String columnsToQuery = "SELECT theQuestions, theAnswers FROM "
-                + DATABASE_TABLES[RANDOM_INTEGER.nextInt(3)] + " WHERE questionID = ?";
+                + DATABASE_TABLES[RANDOM_INTEGER.nextInt(DATABASE_TABLES.length)]
+                + " WHERE questionID = ?";
         try (final Connection questionAnswerDB
                      = Objects.requireNonNull(DriverManager.getConnection(URL),
                 "database path was null.");
              final PreparedStatement statement = questionAnswerDB.prepareStatement(columnsToQuery)) {
-
             statement.setInt(1, RANDOM_INTEGER.nextInt(20) + 1);
             final ResultSet resultSet = statement.executeQuery();
 
             if (resultSet.next()) {
-                myQuestionQueried = resultSet.getString("theQuestions");
+                String rawQuestion = resultSet.getString("theQuestions");
+                myQuestionType = parseQuestionType(rawQuestion);
+                myQuestionQueried = stripQuestionTypePrefix(rawQuestion, myQuestionType);
                 myAnswerQueried = resultSet.getString("theAnswers");
             }
             resultSet.close();
@@ -106,6 +111,38 @@ public class QueryQA {
             LoggerManager.showWarning(theError.getMessage());
         }
     }
+
+    public static String parseQuestionType(final String fullQuestionText) {
+        String[] lines = fullQuestionText.split("\\n");
+        if (lines.length >= 2) {
+            String firstLine = lines[0].trim();
+            String secondLine = lines[1].trim();
+            if (firstLine.equalsIgnoreCase("Question")) {
+                if (secondLine.equalsIgnoreCase("True/False")) {
+                    return "True/False";
+                } else if (secondLine.equalsIgnoreCase("Multiple Choice")) {
+                    return "Multiple Choice";
+                } else if (secondLine.equalsIgnoreCase("Short Answer")) {
+                    return "Short Answer";
+                }
+            }
+        }
+        return "Unknown";
+    }
+
+    public static String stripQuestionTypePrefix(final String fullQuestionText, final String questionType) {
+        String[] lines = fullQuestionText.split("\\n");
+        if (lines.length > 2) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 2; i < lines.length; i++) {
+                sb.append(lines[i]).append("\n");
+            }
+            return sb.toString().trim();
+        }
+        return fullQuestionText;
+    }
+
+    public String getQuestionType() { return myQuestionType; }
 
     /**
      *  Gets the question that was randomly
@@ -116,10 +153,30 @@ public class QueryQA {
      * @return the generated question after queryRandom()
      *         was performed.
      */
-    public String getQuestion() {
-        return myQuestionQueried;
-    }
+    public String getQuestion() { return myQuestionQueried; }
 
+    public String getQuestionNoAnswer() {
+            // Start with the stored question text (already trimmed if needed)
+            String question = myQuestionQueried.trim();
+
+            // Split the text into lines
+            String[] lines = question.split("\\n");
+            StringBuilder questionOnly = new StringBuilder();
+
+            // Iterate over each line and stop once a line starts with "A" or "-"
+            for (String line : lines) {
+                String trimmed = line.trim();
+                // If a line begins with "A" or "-" then assume it's the start of the answer choices.
+                if (trimmed.startsWith("A") || trimmed.startsWith("-")) {
+                    break;
+                }
+                // Otherwise, append the line to the question text.
+                questionOnly.append(trimmed).append(" ");
+            }
+
+            // Return the accumulated question text (trimmed)
+            return questionOnly.toString().trim();
+    }
     /**
      *  Gets the answer that was randomly
      *  generated from queryRandom(), if queryRandom()
