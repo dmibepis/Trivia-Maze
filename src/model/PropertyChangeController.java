@@ -28,6 +28,10 @@ public interface PropertyChangeController extends Serializable {
     String VALID_NODE = "VALID_NODE";
 
     /**
+     * The introduction of a previous saved game.
+     */
+    String LOAD_GAME = "LOAD_GAME";
+    /**
      * Add a PropertyChangeListener to the listener list. The listener is registered for
      * all properties. The same listener object may be added more than once, and will be
      * called as many times as it is added. If listener is null, no exception is thrown and

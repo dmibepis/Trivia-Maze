@@ -13,6 +13,7 @@ import java.awt.geom.Rectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static model.PropertyChangeController.*;
@@ -47,6 +48,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         notifyListener();
         settingUpComponent();
         mouseDetector();
+        myTraNodes.addAll(mySingleton.getTrav());
 
         mySlots = mySingleton.getDimension()*2 + 1;
         mySpacingX = DIMENSION.width / mySlots;
@@ -153,6 +155,25 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 break;
             case NEW_GAME:
                 myTraNodes.clear();
+                repaint();
+                break;
+            case LOAD_GAME:
+                System.out.println("Before nodes: ");
+                for (int[] within : myTraNodes) {
+                    System.out.println(Arrays.toString(within));
+                }
+                myTraNodes.clear();
+                ArrayList<?> check = (ArrayList<?>) propertyChangeEvent.getOldValue();
+                for (int i = 0; i <= check.size() - 1; i++) {
+                    System.out.println("Loaded.");
+                    final int[] we = (int[]) check.get(i);
+                    myTraNodes.add(we);
+                }
+                System.out.println("After nodes: ");
+                for (int[] within : myTraNodes) {
+                    System.out.println(Arrays.toString(within));
+                }
+                System.out.println("Received. " + mySingleton);
                 repaint();
                 break;
         }

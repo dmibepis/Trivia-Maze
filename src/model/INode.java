@@ -1,8 +1,9 @@
 package model;
 
+import java.io.Serializable;
 import java.util.List;
 
-public interface INode {
+public interface INode extends Serializable {
     /**
      * Gets the current position on the board of called on node.
      *

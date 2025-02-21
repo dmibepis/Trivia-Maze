@@ -11,6 +11,7 @@ import java.beans.PropertyChangeListener;
 import model.IMaze;
 import model.Maze;
 
+import static model.PropertyChangeController.LOAD_GAME;
 import static model.PropertyChangeController.NEW_GAME;
 
 public class MazeDisplay extends JFrame implements PropertyChangeListener {
@@ -35,48 +36,55 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         super();
         myDimension = new Dimension(900, 600);
         myTimer = new Timer(DELAY, null);
-        setUpComponents();
+//        setUpComponents();
         setupFrame();
     }
 
-    private void setUpComponents() {
-        myExternalMainPanel = new JPanel(new BorderLayout());
-
-        JPanel placeholderPanel = new MazeBoardDisplay(MAZE_BOARD);
-        myExternalMainPanel.add(placeholderPanel, BorderLayout.CENTER);
-
-        JPanel placeholderPanel2 = new MazeTriviaDisplay(MAZE_BOARD);
-        myExternalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
-
-        JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        myTimerPanel = new TimerElapse(myTimer);
-        featuresPanel.add(myTimerPanel);
-        myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
-
-        myFileTab = new MazeMenu(MAZE_BOARD);
-    }
+//    private void setUpComponents() {
+//        myExternalMainPanel = new JPanel(new BorderLayout());
+//
+//        JPanel placeholderPanel = new MazeBoardDisplay(MAZE_BOARD);
+//        myExternalMainPanel.add(placeholderPanel, BorderLayout.CENTER);
+//
+//        JPanel placeholderPanel2 = new MazeTriviaDisplay(MAZE_BOARD);
+//        myExternalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
+//
+//        JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+//        myTimerPanel = new TimerElapse(myTimer);
+//        featuresPanel.add(myTimerPanel);
+//        myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
+//    }
 
     private void setupFrame() {
+        myExternalMainPanel = new JPanel(new BorderLayout());
         myFrame = new JFrame("Trivia Maze");
 
         myFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         myFrame.setResizable(false);
-
-
+        //separates from main Panel (with my attached)
         JPanel externalMainPanel = new JPanel(new BorderLayout());
 
+        //starts initiating panels
         JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
-        externalMainPanel.add(mazePanel, BorderLayout.WEST);
-
         JPanel triviaPanel = new MazeTriviaDisplay(MAZE_BOARD);
-        externalMainPanel.add(triviaPanel, BorderLayout.EAST);
+        JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        myTimerPanel = new TimerElapse(myTimer);
+        featuresPanel.add(myTimerPanel);
 
+        //starts putting the panels into external
+        externalMainPanel.add(mazePanel, BorderLayout.WEST);
+        externalMainPanel.add(triviaPanel, BorderLayout.EAST);
+        externalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
+
+        myFileTab = new MazeMenu(MAZE_BOARD);
         myFrame.setJMenuBar(myFileTab);
+
+        myExternalMainPanel.add(externalMainPanel, BorderLayout.CENTER);
 
         MAZE_BOARD.addPropertyChangeListener(myTimerPanel);
         MAZE_BOARD.addPropertyChangeListener(this);
 
-        MAZE_BOARD.resetGame();
+        //main frame used here.
         myFrame.add(myExternalMainPanel);
         myFrame.pack();
         myFrame.setLocationRelativeTo(null);
