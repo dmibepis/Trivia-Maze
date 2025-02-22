@@ -1,5 +1,7 @@
 package model;
 
+import Logging.LoggerManager;
+
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -211,7 +213,6 @@ public class Maze implements IMaze {
         int xOrY = ran.nextInt(2);
         int leftToRight = ran.nextInt(myMazeDimension);
         int otherWay = ran.nextInt(myMazeDimension);
-
         if (xOrY == 1) {
             theBoard[myMazeDimension-1][leftToRight] = theBoard[myMazeDimension-1][leftToRight].designateExit();
             theBoard[0][otherWay] = theBoard[0][otherWay].traversed();
