@@ -4,6 +4,7 @@ import java.beans.PropertyChangeEvent;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 public interface IMaze extends PropertyChangeController {
@@ -19,7 +20,7 @@ public interface IMaze extends PropertyChangeController {
     void propertyChange(PropertyChangeEvent theEvent);
     int[] getExit();
 
-    List<int[]> getTraversed();
+    ArrayList<int[]> getTrav();
 
     int getDimension();
     void moveToNode(int[] theDestination);

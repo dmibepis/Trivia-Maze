@@ -11,9 +11,17 @@ import java.io.Serializable;
 
 public class MazeMenu extends JMenuBar {
 
-    private final JMenuItem mySaveGame;
+    private final JMenuItem mySaveSlot1;
 
-    private final JMenuItem myLoadGame;
+    private final JMenuItem mySaveSlot2;
+
+    private final JMenuItem mySaveSlot3;
+
+    private final JMenuItem myLoadSlot1;
+
+    private final JMenuItem myLoadSlot2;
+
+    private final JMenuItem myLoadSlot3;
 
     private final JMenuItem myNewGame;
 
@@ -23,10 +31,14 @@ public class MazeMenu extends JMenuBar {
 
     public MazeMenu(final IMaze theMaze) {
         super();
-        mySaveGame = new JMenuItem("Save Game");
-        myLoadGame = new JMenuItem("Load Game");
         myNewGame = new JMenuItem("New Game");
         myExitGame = new JMenuItem("Exit Application");
+        mySaveSlot1 = new JMenuItem("Save 1");
+        mySaveSlot2 = new JMenuItem("Save 2");
+        mySaveSlot3 = new JMenuItem("Save 3");
+        myLoadSlot1 = new JMenuItem("Load 1");
+        myLoadSlot2 = new JMenuItem("Load 2");
+        myLoadSlot3 = new JMenuItem("Load 3");
         mySingleton = theMaze;
         menuFraming();
     }
@@ -34,14 +46,28 @@ public class MazeMenu extends JMenuBar {
     private void menuFraming() {
         final MenuActionListener mAL = new MenuActionListener();
         final JMenu files = new JMenu("Files");
+        final JMenu saveGame = new JMenu("Save Game");
+        final JMenu loadGame = new JMenu("Load Game");
 
-        mySaveGame.addActionListener(mAL);
-        myLoadGame.addActionListener(mAL);
+        mySaveSlot1.addActionListener(mAL);
+        mySaveSlot2.addActionListener(mAL);
+        mySaveSlot3.addActionListener(mAL);
+        myLoadSlot1.addActionListener(mAL);
+        myLoadSlot2.addActionListener(mAL);
+        myLoadSlot3.addActionListener(mAL);
         myNewGame.addActionListener(mAL);
         myExitGame.addActionListener(mAL);
 
-        files.add(mySaveGame);
-        files.add(myLoadGame);
+        saveGame.add(mySaveSlot1);
+        saveGame.add(mySaveSlot2);
+        saveGame.add(mySaveSlot3);
+
+        loadGame.add(myLoadSlot1);
+        loadGame.add(myLoadSlot2);
+        loadGame.add(myLoadSlot3);
+
+        files.add(saveGame);
+        files.add(loadGame);
         files.add(myNewGame);
         files.add(myExitGame);
         add(files);
@@ -52,23 +78,42 @@ public class MazeMenu extends JMenuBar {
 
         @Override
         public void actionPerformed(final ActionEvent theEvent) {
-            if (theEvent.getSource() == mySaveGame) {
+            String nameFile = "";
+            if (theEvent.getSource() == mySaveSlot1 ||
+                    theEvent.getSource() == mySaveSlot2 ||
+                    theEvent.getSource() == mySaveSlot3) {
+                if (theEvent.getSource() == mySaveSlot1) {
+                    nameFile = "Save_1";
+                } else if (theEvent.getSource() == mySaveSlot2) {
+                    nameFile = "Save_2";
+                } else {
+                    nameFile = "Save_3";
+                }
                 try {
-                    mySingleton.saveGame("Placeholder");
+                    mySingleton.saveGame(nameFile);
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    System.out.println("IOException is caught");
                 } catch (ClassNotFoundException e) {
-                    throw new RuntimeException(e);
+                    System.out.println("ClassNotFoundException is caught");
                 }
             }
 
-            if (theEvent.getSource() == myLoadGame) {
+            if (theEvent.getSource() == myLoadSlot1 ||
+                    theEvent.getSource() == myLoadSlot2 ||
+                    theEvent.getSource() == myLoadSlot3 ) {
+                if (theEvent.getSource() == myLoadSlot1) {
+                    nameFile = "Save_1";
+                } else if (theEvent.getSource() == myLoadSlot2) {
+                    nameFile = "Save_2";
+                } else {
+                    nameFile = "Save_3";
+                }
                 try {
-                    mySingleton.loadGame("Placeholder");
+                    mySingleton.loadGame(nameFile);
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    System.out.println("IOException is caught");
                 } catch (ClassNotFoundException e) {
-                    throw new RuntimeException(e);
+                    System.out.println("ClassNotFoundException is caught");
                 }
             }
 

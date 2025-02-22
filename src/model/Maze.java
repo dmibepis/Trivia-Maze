@@ -16,15 +16,11 @@ public class Maze implements IMaze {
             {-1,0},{0,-1},{-1,1},
             {1,-1},{-1,-1}};
 
-    private static final long serialversionUID = 98314571L;
-
     /** Default dimension if no dimension is called */
     private static final int DEFAULT_DIMENSION = 5;
 
     /** The instance of maze to be used as a singleton */
     private static IMaze USABLE_MAZE = new Maze();
-
-    private static boolean LOAD_FLAG = false;
 
     /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
@@ -62,9 +58,54 @@ public class Maze implements IMaze {
         return USABLE_MAZE;
     }
 
+    private static void serializeInstance(String theFileName) {
+        try {
+            FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
+            ObjectOutputStream toSave = new ObjectOutputStream(file);
+
+            toSave.writeObject(getInstance());
+
+            for (int[] within : getInstance().getTrav()) {
+                System.out.println("SAVED TRAVERSALS: " + Arrays.toString(within));
+            }
+
+            toSave.close();
+            file.close();
+        } catch (IOException iOE) {
+            iOE.printStackTrace();
+        }
+    }
+
+    private static IMaze deSerializeInstance(String theFileName) throws IOException, ClassNotFoundException {
+        IMaze placeHolder = null;
+        try {
+            FileInputStream file = new FileInputStream(theFileName + ".txt");
+            ObjectInputStream toLoad = new ObjectInputStream(file);
+
+            placeHolder = (IMaze) toLoad.readObject();
+
+            for (int[] within : placeHolder.getTrav()) {
+                System.out.println("LOADED TRAVERSALS: " + Arrays.toString(within));
+            }
+
+            toLoad.close();
+            file.close();
+
+        } catch (IOException iOE) {
+            System.out.println("IOException is caught serial");
+            iOE.printStackTrace();
+        } catch (ClassNotFoundException e) {
+            System.out.println("ClassNotFoundException is caught serial");
+        }
+
+        return placeHolder;
+    }
+
     @Override
     public void resetGame() {
         myPCS.firePropertyChange(NEW_GAME, null, true);
+
+        myTraversed.clear();
 
         for (Node[] receive : myMazeBoard) {
             for (Node input : receive) {
@@ -89,8 +130,8 @@ public class Maze implements IMaze {
     }
 
     @Override
-    public List<int[]> getTraversed() {
-        return myTraversed;
+    public ArrayList<int[]> getTrav() {
+        return (ArrayList<int[]>) myTraversed;
     }
 
     @Override
@@ -117,38 +158,19 @@ public class Maze implements IMaze {
     @Override
     public void saveGame(String theName) throws IOException, ClassNotFoundException {
         serializeInstance(theName);
+        System.out.println("SAVE GAME " + this);
     }
 
     @Override
     public void loadGame(String theName) throws IOException, ClassNotFoundException {
         deSerializeInstance(theName);
+        System.out.println("LOAD GAME " + this);
+        myPCS.firePropertyChange(LOAD_GAME, myTraversed, USABLE_MAZE);
     }
 
-    private void serializeInstance(String theFileName) throws IOException, ClassNotFoundException {
-        try {
-            FileOutputStream file = new FileOutputStream(theFileName + ".obj");
-            ObjectOutputStream toSave = new ObjectOutputStream(file);
-
-            toSave.writeObject(USABLE_MAZE);
-
-            toSave.close();
-            file.close();
-        } catch (IOException iOE) {
-            iOE.printStackTrace();
-        }
-    }
-
-    private void deSerializeInstance(String theFileName) throws IOException, ClassNotFoundException {
-        FileInputStream file = new FileInputStream(theFileName + ".obj");
-        ObjectInputStream toLoad = new ObjectInputStream(file);
-
-        toLoad.readObject();
-
-        toLoad.close();
-        file.close();
-
-        USABLE_MAZE = (IMaze) toLoad.readObject();
-        myPCS.firePropertyChange(NEW_GAME, null, true);
+    @Serial
+    private Object readResolve() throws IOException, ClassNotFoundException {
+        return this;
     }
 
     // Check for if the room has been accessed.

@@ -4,6 +4,7 @@ import Logging.LoggerManager;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -24,7 +25,7 @@ import java.util.Scanner;
  * @version 0.3
  * @author Dylon Bernal
  */
-public class QueryQA {
+public class QueryQA implements Serializable {
 
     /** Holds the one instance of QueryQA. */
     private static final QueryQA INSTANCE_OF_QUERYQA;
