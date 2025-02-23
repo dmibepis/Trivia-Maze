@@ -1,7 +1,5 @@
 package controller;
 
-import Logging.LoggerManager;
-import model.QueryQA;
 import view.MazeDisplay;
 
 import java.awt.EventQueue;

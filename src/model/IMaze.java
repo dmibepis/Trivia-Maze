@@ -2,8 +2,6 @@ package model;
 
 import java.beans.PropertyChangeEvent;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,4 +24,9 @@ public interface IMaze extends PropertyChangeController {
     void moveToNode(int[] theDestination);
 
     void accessableNode(int[] theDestination);
+
+    /**
+     *  Advances the time in the Maze.
+     */
+    void advanceTime();
 }

@@ -16,12 +16,6 @@ import static model.PropertyChangeController.NEW_GAME;
 
 public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
-    private static final int DELAY = 1;
-
-    private final Timer myTimer;
-
-    protected Dimension myDimension;
-
     private JMenuBar myFileTab;
 
     private JFrame myFrame;
@@ -34,8 +28,6 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
     public MazeDisplay() {
         super();
-        myDimension = new Dimension(900, 600);
-        myTimer = new Timer(DELAY, null);
 //        setUpComponents();
         setupFrame();
     }
@@ -50,7 +42,7 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 //        myExternalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
 //
 //        JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-//        myTimerPanel = new TimerElapse(myTimer);
+//        myTimerPanel = new TimerElapse(MAZE_BOARD);
 //        featuresPanel.add(myTimerPanel);
 //        myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
 //    }
@@ -68,7 +60,7 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
         JPanel triviaPanel = new MazeTriviaDisplay(MAZE_BOARD);
         JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        myTimerPanel = new TimerElapse(myTimer);
+        myTimerPanel = new TimerElapse(MAZE_BOARD);
         featuresPanel.add(myTimerPanel);
 
         //starts putting the panels into external
@@ -93,8 +85,6 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
-        if (NEW_GAME.equals(theEvent.getPropertyName())) {
-            myTimer.start();
-        }
+
     }
 }

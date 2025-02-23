@@ -1,5 +1,7 @@
 package view;
 
+import model.IMaze;
+
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -14,11 +16,14 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.text.DecimalFormat;
 
+import static model.PropertyChangeController.TIMER_ADVANCED;
+import static model.PropertyChangeController.NEW_GAME;
+
 /**
  *  Panel to show the amount of Time Elapsed.
  *
  * @author Dylon Bernal
- * @version 0.1
+ * @version 0.2
  */
 public class TimerElapse extends JPanel implements PropertyChangeListener {
 
@@ -61,20 +66,22 @@ public class TimerElapse extends JPanel implements PropertyChangeListener {
     private static final DecimalFormat MINUTE
             = new DecimalFormat("00 min");
 
+    private static final int DELAY = 1;
+
     private final JPanel myContainTimer = new JPanel();
 
-    private final Timer myTimer;
+    private final Timer myTimer = new Timer(DELAY, null);
 
     private JLabel myTimerLabel;
 
-    private long myMillisecond;
+    private final IMaze myMaze;
 
-    public TimerElapse(final Timer theTimer) {
+    public TimerElapse(final IMaze theMaze) {
         super(new BorderLayout());
         setBackground(Color.BLACK);
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
 
-        myTimer = theTimer;
+        myMaze = theMaze;
         makeBorder();
         setupComponents();
         layoutComponents();
@@ -86,7 +93,7 @@ public class TimerElapse extends JPanel implements PropertyChangeListener {
         myTimerLabel.setForeground(Color.WHITE);
         myTimerLabel.setFont(new Font(FONT_NAME, Font.BOLD, FONT_SIZE_TIMER_LABEL));
         myContainTimer.setBackground(Color.BLACK);
-        myTimer.addActionListener(theEvent -> handleTimerLabel());
+        myTimer.addActionListener(theEvent -> myMaze.advanceTime());
     }
 
     private void layoutComponents() {
@@ -110,18 +117,23 @@ public class TimerElapse extends JPanel implements PropertyChangeListener {
         setBorder(title);
     }
 
-    private void handleTimerLabel() {
-        final short timeToAdd = 14;
+    private void handleTimerLabel(final long theTimeInMS) {
         final int msInOneMinute = 60000;
-        myMillisecond += timeToAdd;
 
-        myTimerLabel.setText(MINUTE.format(myMillisecond / msInOneMinute)
-                + SEPARATOR + SECOND.format((myMillisecond / MILLIS_PER_SEC) % SEC_PER_MIN)
-                + SEPARATOR + MILLISECOND.format(myMillisecond % MILLIS_PER_SEC));
+        myTimerLabel.setText(MINUTE.format(theTimeInMS / msInOneMinute)
+                + SEPARATOR + SECOND.format((theTimeInMS / MILLIS_PER_SEC) % SEC_PER_MIN)
+                + SEPARATOR + MILLISECOND.format(theTimeInMS % MILLIS_PER_SEC));
     }
 
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
-
+        switch (theEvent.getPropertyName()) {
+            case NEW_GAME:
+                myTimer.start();
+                break;
+            case TIMER_ADVANCED:
+                handleTimerLabel((long) theEvent.getNewValue());
+                break;
+        }
     }
 }

@@ -1,7 +1,5 @@
 package model;
 
-import Logging.LoggerManager;
-
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -41,6 +39,8 @@ public class Maze implements IMaze {
     private final Node[][] myMazeBoard;
 
     private final List<int[]> myTraversed;
+
+    private long myTimerInMS;
 
     public Maze() {
         this(DEFAULT_DIMENSION);
@@ -210,6 +210,12 @@ public class Maze implements IMaze {
     public void accessableNode(int[] theDestination) {
         boolean validity = validMoveRequest(theDestination);
         myPCS.firePropertyChange(VALID_NODE, null, validity);
+    }
+
+    public void advanceTime() {
+        final short increment = 14;
+        myTimerInMS += increment;
+        myPCS.firePropertyChange(TIMER_ADVANCED, null , myTimerInMS);
     }
 
 
