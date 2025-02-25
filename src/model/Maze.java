@@ -1,6 +1,5 @@
 package model;
 
-import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.FileInputStream;
@@ -16,40 +15,37 @@ import java.util.Random;
 
 public class Maze implements IMaze {
 
-    @Serial
-    private static final long serialVersionUID = 124343978L;
-
     /** Gives all possible directions traversable */
     private static final int[][] ALL_DIRECTIONS =
             {{1,1},{1,0},{0,1},
-            {-1,0},{0,-1},{-1,1},
-            {1,-1},{-1,-1}};
+                    {-1,0},{0,-1},{-1,1},
+                    {1,-1},{-1,-1}};
 
     /** Default dimension if no dimension is called */
     private static final int DEFAULT_DIMENSION = 5;
 
     /** The instance of maze to be used as a singleton */
-    private static final IMaze USABLE_MAZE = new Maze();
+    private static IMaze USABLE_MAZE = new Maze();
 
     /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
 
     /** Keeps what is instantiated by default dimension or given value */
-    private transient final int myMazeDimension;
+    private final int myMazeDimension;
 
     /** Calls on the query model */
-    private transient final QueryQA myQueryQA;
+    private final QueryQA queryQA;
 
     /** Gives the exit to the maze via array */
-    private transient int[] myExit;
+    private int[] myExit;
 
     /** Gives the current node that the question is being displayed for */
-    private transient int[] myCurrentTriviaRoom;
+    private int[] currentTriviaRoom;
 
     /** The board with all the nodes attached */
-    private transient final Node[][] myMazeBoard;
+    private final Node[][] myMazeBoard;
 
-    private transient final List<int[]> myTraversed;
+    private final List<int[]> myTraversed;
 
     private long myTimerInMS;
 
@@ -57,22 +53,19 @@ public class Maze implements IMaze {
         this(DEFAULT_DIMENSION);
     }
 
-
-    public Maze(final int theDimensions) {
-
     public Maze(int theDimensions) {
+        queryQA = QueryQA.getInstance();
         myTraversed = new ArrayList<>();
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
-        myQueryQA = QueryQA.getInstance();
     }
 
-    public static synchronized IMaze getInstance() {
+    public static IMaze getInstance() {
         return USABLE_MAZE;
     }
 
-    private static void serializeInstance(final String theFileName) {
+    private static void serializeInstance(String theFileName) {
         try {
             FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
             ObjectOutputStream toSave = new ObjectOutputStream(file);
@@ -90,7 +83,7 @@ public class Maze implements IMaze {
         }
     }
 
-    private static IMaze deSerializeInstance(final String theFileName) throws IOException, ClassNotFoundException {
+    private static IMaze deSerializeInstance(String theFileName) throws IOException, ClassNotFoundException {
         IMaze placeHolder = null;
         try {
             FileInputStream file = new FileInputStream(theFileName + ".txt");
@@ -111,6 +104,7 @@ public class Maze implements IMaze {
         } catch (ClassNotFoundException e) {
             System.out.println("ClassNotFoundException is caught serial");
         }
+
         return placeHolder;
     }
 
@@ -130,12 +124,10 @@ public class Maze implements IMaze {
         boardEntraceNExit(myMazeBoard);
 
         boardConnecting(myMazeBoard);
-
-        myTimerInMS = 0;
     }
 
     @Override
-    public List<int[]> connectionsWith(final int[] theLocate) {
+    public List<int[]> connectionsWith(int[] theLocate) {
         return myMazeBoard[theLocate[0]][theLocate[1]].introLinks();
     }
 
@@ -157,13 +149,13 @@ public class Maze implements IMaze {
     // Logic to only move player if the question is already answered or if the user
     // answers the question correctly.
     @Override
-    public void moveToNode(final int[] theDestination) {
+    public void moveToNode(int[] theDestination) {
         boolean validity = validMoveRequest(theDestination);
         if (!validity) {
             return;
         }
         if (isTriviaRequired(theDestination)) {
-            myCurrentTriviaRoom = theDestination;
+            currentTriviaRoom = theDestination;
             myPCS.firePropertyChange("QUESTION_DISPLAY", null, theDestination);
         } else {
             movePlayer(theDestination);
@@ -171,13 +163,13 @@ public class Maze implements IMaze {
     }
 
     @Override
-    public void saveGame(final String theName) throws IOException, ClassNotFoundException {
+    public void saveGame(String theName) throws IOException, ClassNotFoundException {
         serializeInstance(theName);
         System.out.println("SAVE GAME " + this);
     }
 
     @Override
-    public void loadGame(final String theName) throws IOException, ClassNotFoundException {
+    public void loadGame(String theName) throws IOException, ClassNotFoundException {
         deSerializeInstance(theName);
         System.out.println("LOAD GAME " + this);
         myPCS.firePropertyChange(LOAD_GAME, myTraversed, USABLE_MAZE);
@@ -185,34 +177,21 @@ public class Maze implements IMaze {
 
 
     @Serial
-    protected Object readResolve() throws IOException, ClassNotFoundException {
-        return getInstance();
+    private Object readResolve() throws IOException, ClassNotFoundException {
+        return this;
     }
 
     // Check for if the room has been accessed.
-    private boolean isTriviaRequired(final int[] thePosition) {
-        return !myMazeBoard[thePosition[0]][thePosition[1]].hasTraversed() &&
-                myMazeBoard[thePosition[0]][thePosition[1]].problemAttempts() == 0;
+    private boolean isTriviaRequired(int[] position) {
+        return !myMazeBoard[position[0]][position[1]].hasTraversed() &&
+                myMazeBoard[position[0]][position[1]].problemAttempts() == 0;
     }
 
-    private void movePlayer(final int[] thePosition) {
-        myMazeBoard[thePosition[0]][thePosition[1]] =
-                myMazeBoard[thePosition[0]][thePosition[1]].traversed();
-         myPCS.firePropertyChange(SELECT_NODE, null, thePosition);
+    private void movePlayer(int[] position) {
+        myMazeBoard[position[0]][position[1]] =
+                myMazeBoard[position[0]][position[1]].traversed();
+        myPCS.firePropertyChange(SELECT_NODE, null, position);
     }
-
-
-    @Override
-    public void propertyChange(final PropertyChangeEvent theEvent) {
-        if ("TRIVIA_ANSWER".equals(theEvent.getPropertyName())) {
-            String playerAnswer = (String) theEvent.getNewValue();
-            boolean correct = playerAnswer.equalsIgnoreCase(myQueryQA.getAnswer());
-            myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
-            if (correct) {
-                movePlayer(myCurrentTriviaRoom);
-            } else {
-//                lockRoom(currentTriviaRoom);
-            }
 
     public void processTriviaAnswer(String userAnswer) {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
@@ -225,7 +204,7 @@ public class Maze implements IMaze {
         if (correct) {
             movePlayer(currentTriviaRoom);
         } else {
-          lockRoom(currentTriviaRoom);
+            lockRoom(currentTriviaRoom);
         }
     }
 
@@ -241,7 +220,7 @@ public class Maze implements IMaze {
 
 
     @Override
-    public void accessableNode(final int[] theDestination) {
+    public void accessableNode(int[] theDestination) {
         boolean validity = validMoveRequest(theDestination);
         myPCS.firePropertyChange(VALID_NODE, null, validity);
     }
@@ -270,7 +249,7 @@ public class Maze implements IMaze {
         return board;
     }
 
-    private void boardEntraceNExit(final Node[][] theBoard) {
+    private void boardEntraceNExit(Node[][] theBoard) {
         //puts the entrances on opposite sides of each other
         Random ran = new Random();
         int xOrY = ran.nextInt(2);
@@ -291,7 +270,7 @@ public class Maze implements IMaze {
         }
     }
 
-    private void boardConnecting(final Node[][] theBoard) {
+    private void boardConnecting(Node[][] theBoard) {
         final int amountOfLinks = 2;
         final int centerBreak = 8;
 
@@ -319,7 +298,7 @@ public class Maze implements IMaze {
         }
     }
 
-    private List<int[]> findBoundOut(final Node theSpacial) {
+    private List<int[]> findBoundOut(Node theSpacial) {
         //valid directions in terms of what around the node isn't out of bounds.
         List<int[]> validDirections = new ArrayList<>();
 
@@ -336,7 +315,7 @@ public class Maze implements IMaze {
         return validDirections;
     }
 
-    private boolean validMoveRequest(final int[] theDestination){
+    private boolean validMoveRequest(int[] theDestination){
         boolean traversable = false;
         List<int[]> connectedNodes = myMazeBoard[theDestination[0]][theDestination[1]].introLinks();
 
@@ -351,24 +330,22 @@ public class Maze implements IMaze {
     }
 
     @Override
-    public void addPropertyChangeListener(final PropertyChangeListener theListener) {
+    public void addPropertyChangeListener(PropertyChangeListener theListener) {
         myPCS.addPropertyChangeListener(theListener);
     }
 
     @Override
-    public void addPropertyChangeListener(final String thePropertyName,
-                                          final PropertyChangeListener theListener) {
+    public void addPropertyChangeListener(String thePropertyName, PropertyChangeListener theListener) {
         myPCS.addPropertyChangeListener(thePropertyName, theListener);
     }
 
     @Override
-    public void removePropertyChangeListener(final PropertyChangeListener theListener) {
+    public void removePropertyChangeListener(PropertyChangeListener theListener) {
         myPCS.removePropertyChangeListener(theListener);
     }
 
     @Override
-    public void removePropertyChangeListener(final String thePropertyName,
-                                             final PropertyChangeListener theListener) {
+    public void removePropertyChangeListener(String thePropertyName, PropertyChangeListener theListener) {
         myPCS.removePropertyChangeListener(thePropertyName, theListener);
     }
 
