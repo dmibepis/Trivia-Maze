@@ -199,16 +199,16 @@ public class Maze implements IMaze {
         if (correct) {
             movePlayer(currentTriviaRoom);
         } else {
-//                lockRoom(currentTriviaRoom);
+          lockRoom(currentTriviaRoom);
         }
     }
 
 
 
-//    private void lockRoom(int[] position) {
-//        myMazeBoard[position[0]][position[1]].setLocked(true);
-//        myPCS.firePropertyChange("LOCK_ROOM", null, position);
-//    }
+    private void lockRoom(int[] position) {
+        //myMazeBoard[position[0]][position[1]].setLocked(true);
+        myPCS.firePropertyChange("LOCK_ROOM", null, position);
+    }
 
 
     @Override

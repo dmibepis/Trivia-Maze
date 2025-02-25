@@ -126,6 +126,8 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
             } else {
                 feedbackLabel.setText("Wrong! Try again.");
             }
+        } else if ("LOCK_ROOM".equals(theEvent.getPropertyName())) {
+            
         }
     }
 
