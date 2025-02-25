@@ -14,15 +14,21 @@ public class Node implements INode {
 
     private final int myAttempts;
 
+    private Question myQuestion;
+
     public Node(final int[] theCoord, final boolean theExit, final List<int[]> theLink,
-                final boolean theTraversed, final int theAttempts) {
+                final boolean theTraversed, final int theAttempts, final Question theQuestion) {
         myCoordinates = theCoord;
         myExit = theExit;
         myLinks = theLink;
         myTraversed = theTraversed;
         myAttempts = theAttempts;
+        myQuestion = theQuestion;
     }
 
+    public Question getQuestion() {
+        return myQuestion;
+    }
 
     @Override
     public int[] curPos() {
@@ -38,7 +44,7 @@ public class Node implements INode {
     public Node moreLink(int[] theCoords) {
         List<int[]> copy = new ArrayList<>(myLinks);
         copy.add(theCoords);
-        return new Node(myCoordinates, myExit, copy, myTraversed, myAttempts);
+        return new Node(myCoordinates, myExit, copy, myTraversed, myAttempts, myQuestion);
     }
 
     @Override
@@ -48,12 +54,12 @@ public class Node implements INode {
 
     @Override
     public Node designateExit() {
-        return new Node(myCoordinates, true, myLinks, false, myAttempts);
+        return new Node(myCoordinates, true, myLinks, false, myAttempts, myQuestion);
     }
 
     @Override
     public Node traversed() {
-        return new Node(myCoordinates, false, myLinks, true, myAttempts);
+        return new Node(myCoordinates, false, myLinks, true, myAttempts, myQuestion);
     }
 
     @Override
@@ -68,6 +74,6 @@ public class Node implements INode {
 
     @Override
     public Node restarting() {
-        return new Node(myCoordinates, false, new ArrayList<>(), false, 0);
+        return new Node(myCoordinates, false, new ArrayList<>(), false, 0, myQuestion);
     }
 }

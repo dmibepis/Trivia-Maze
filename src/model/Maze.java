@@ -47,11 +47,11 @@ public class Maze implements IMaze {
     }
 
     public Maze(int theDimensions) {
+        queryQA = QueryQA.getInstance();
         myTraversed = new ArrayList<>();
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
-        queryQA = QueryQA.getInstance();
     }
 
     public static IMaze getInstance() {
@@ -187,14 +187,12 @@ public class Maze implements IMaze {
     }
 
     public void processTriviaAnswer(String userAnswer) {
-        System.out.println(" " + userAnswer);
-        System.out.println(" " + queryQA.getAnswer().trim());
-        String expectedAnswer = queryQA.getAnswer().trim();
+        Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
+        String expectedAnswer = currentNode.getQuestion().getAnswer().trim();
         if (expectedAnswer.toLowerCase().startsWith("answer:")) {
             expectedAnswer = expectedAnswer.substring("answer:".length()).trim();
         }
         boolean correct = userAnswer.equalsIgnoreCase(expectedAnswer);
-        System.out.print(correct);
         myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
         if (correct) {
             movePlayer(currentTriviaRoom);
@@ -203,6 +201,9 @@ public class Maze implements IMaze {
         }
     }
 
+    public Question getQuestionForNode(int[] position){
+        return myMazeBoard[position[0]][position[1]].getQuestion();
+    }
 
 
     private void lockRoom(int[] position) {
@@ -229,7 +230,8 @@ public class Maze implements IMaze {
         //puts the nodes on the board
         for (int i = 0; i < myMazeDimension ; i++) {
             for (int j = 0; j < myMazeDimension ; j++) {
-                board[i][j] = new Node((new int[]{i, j}), false, new ArrayList<>(), false, 0);
+                board[i][j] = new Node((new int[]{i, j}), false, new ArrayList<>(), false, 0,
+                        queryQA.getNextQuestion());
             }
         }
 

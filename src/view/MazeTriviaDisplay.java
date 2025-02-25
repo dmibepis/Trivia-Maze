@@ -1,9 +1,6 @@
 package view;
 
-import model.IMaze;
-import model.Maze;
-import model.QueryQA;
-import model.PropertyChangeController;
+import model.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -13,7 +10,6 @@ import java.beans.PropertyChangeListener;
 public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener {
     private static final Dimension DIMENSION = new Dimension(300,600);
 
-    private final QueryQA queryQA;
 
     private final JLabel questionLabel;
     private final JTextField shortAnswerField;
@@ -32,8 +28,6 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
 
 
     public MazeTriviaDisplay(PropertyChangeController gameController) {
-        queryQA = QueryQA.getInstance();
-
         setPreferredSize(DIMENSION);
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -105,18 +99,15 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
     @Override
     public void propertyChange(PropertyChangeEvent theEvent) {
         if ("QUESTION_DISPLAY".equals(theEvent.getPropertyName())) {
-            queryQA.queryRandom();
-            String fullQuestion = queryQA.getQuestionNoAnswer();
+            int[] currentRoom = (int[]) theEvent.getNewValue();
+            Question currentQuestion = ((Maze) Maze.getInstance()).getQuestionForNode(currentRoom);
             feedbackLabel.setText("");
-            String questionType = queryQA.getQuestionType();
-            questionLabel.setText(fullQuestion);
-
-            // Clear All Answers
+            updateUIForQuestion(currentQuestion);
+            // Clear any previous answers.
             shortAnswerField.setText("");
             trueFalseGroup.clearSelection();
             multipleChoiceGroup.clearSelection();
 
-            updateUIForQuestionType(questionType);
 
         }
         else if ("TRIVIA_FEEDBACK".equals(theEvent.getPropertyName())) {
@@ -127,50 +118,44 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
                 feedbackLabel.setText("Wrong! Try again.");
             }
         } else if ("LOCK_ROOM".equals(theEvent.getPropertyName())) {
-            
+
         }
     }
 
-    private void updateUIForQuestionType(String questionType) {
+    private void updateUIForQuestion(Question theQuestion) {
         shortAnswerField.setVisible(false);
         trueFalsePanel.setVisible(false);
         multipleChoicePanel.setVisible(false);
 
+        String questionType = theQuestion.getQuestionType();
+        String pureQuestion = theQuestion.getQuestionWithoutChoices();
+
         switch (questionType) {
-            case "Short Answer" -> shortAnswerField.setVisible(true);
-            case "True/False" -> trueFalsePanel.setVisible(true);
+            case "Short Answer" -> {
+                shortAnswerField.setVisible(true);
+                questionLabel.setText(pureQuestion);
+            }
+            case "True/False" -> {
+                trueFalsePanel.setVisible(true);
+                questionLabel.setText(pureQuestion);
+            }
             case "Multiple Choice" -> {
                 multipleChoicePanel.setVisible(true);
-
-                String rawQuestion = queryQA.getQuestion();
-                String[] lines = rawQuestion.split("\\n");
-                StringBuilder questionOnlyBuilder = new StringBuilder();
-                String aOption = "";
-                String bOption = "";
-                String cOption = "";
-                String dOption = "";
-
-                for (String line : lines) {
-                    String trimmed = line.trim();
-                    if (trimmed.startsWith("A)")) {
-                        aOption = trimmed;
-                    } else if (trimmed.startsWith("B)")) {
-                        bOption = trimmed;
-                    } else if (trimmed.startsWith("C)")) {
-                        cOption = trimmed;
-                    } else if (trimmed.startsWith("D)")) {
-                        dOption = trimmed;
-                    } else {
-                        questionOnlyBuilder.append(trimmed).append(" ");
-                    }
+                questionLabel.setText(pureQuestion);
+                String[] choices = theQuestion.getAnswerChoices().split("\\n");
+                if (choices.length > 0) {
+                    optionA.setText(choices[0].trim());
                 }
-                questionLabel.setText(questionOnlyBuilder.toString().trim());
-                optionA.setText(!aOption.isEmpty() ? aOption : "A)");
-                optionB.setText(!bOption.isEmpty() ? bOption : "B)");
-                optionC.setText(!cOption.isEmpty() ? cOption : "C)");
-                optionD.setText(!dOption.isEmpty() ? dOption : "D)");
+                if (choices.length > 1) {
+                    optionB.setText(choices[1].trim());
+                }
+                if (choices.length > 2) {
+                    optionC.setText(choices[2].trim());
+                }
+                if (choices.length > 3) {
+                    optionD.setText(choices[3].trim());
+                }
             }
-            case null, default -> shortAnswerField.setVisible(true);
         }
         revalidate();
         repaint();

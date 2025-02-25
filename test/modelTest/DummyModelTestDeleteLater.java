@@ -21,12 +21,15 @@ public class DummyModelTestDeleteLater {
     @Test
     public void dbTest() {
         QueryQA testStructure = QueryQA.getInstance();
+//        System.out.print
+        System.out.println(testStructure.getCurrentQuestion().getQuestionType());
+        System.out.println(testStructure.getCurrentQuestion().getQuestionText());
+        System.out.println(testStructure.getCurrentQuestion().getAnswer());
+        //testStructure.queryRandom();
 
-        testStructure.queryRandom();
+        //System.out.println(testStructure.getQuestion());
 
-        System.out.println(testStructure.getQuestion());
-
-        System.out.println(testStructure.getAnswer());
+        //System.out.println(testStructure.getAnswer());
     }
 
 }
