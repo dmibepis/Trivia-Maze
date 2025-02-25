@@ -8,6 +8,8 @@ import java.awt.FlowLayout;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
+import controller.TriviaMazeController;
+import controller.TriviaMazeControls;
 import model.IMaze;
 import model.Maze;
 
@@ -42,7 +44,7 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 //        myExternalMainPanel.add(placeholderPanel2, BorderLayout.EAST);
 //
 //        JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-//        myTimerPanel = new TimerElapse(MAZE_BOARD);
+//        myTimerPanel = new TimerElapse(myTimer);
 //        featuresPanel.add(myTimerPanel);
 //        myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
 //    }
@@ -68,7 +70,7 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         externalMainPanel.add(triviaPanel, BorderLayout.EAST);
         externalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
 
-        myFileTab = new MazeMenu(MAZE_BOARD);
+        myFileTab = new MazeMenu(MAZE_BOARD, new TriviaMazeController());
         myFrame.setJMenuBar(myFileTab);
 
         myExternalMainPanel.add(externalMainPanel, BorderLayout.CENTER);

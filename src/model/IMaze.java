@@ -2,10 +2,11 @@ package model;
 
 import java.beans.PropertyChangeEvent;
 import java.io.IOException;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public interface IMaze extends PropertyChangeController {
+public interface IMaze extends PropertyChangeController, Serializable {
 
     void resetGame();
 
