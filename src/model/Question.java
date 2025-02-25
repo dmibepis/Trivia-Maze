@@ -12,6 +12,18 @@ public class Question implements Serializable {
         this.questionText = questionText;
         this.answer = answer;
     }
+    
+    public String getQuestionType() {
+        return questionType;
+    }
+
+    public String getQuestionText() {
+        return questionText;
+    }
+
+    public String getAnswer() {
+        return answer;
+    }
 
     public String getQuestionWithoutChoices() {
         int indexA = questionText.indexOf("A)");
@@ -51,18 +63,6 @@ public class Question implements Serializable {
             }
         }
         return "";
-    }
-
-    public String getQuestionType() {
-        return questionType;
-    }
-
-    public String getQuestionText() {
-        return questionText;
-    }
-
-    public String getAnswer() {
-        return answer;
     }
 
     @Override
