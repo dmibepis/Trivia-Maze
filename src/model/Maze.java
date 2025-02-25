@@ -1,12 +1,18 @@
 package model;
 
-import Logging.LoggerManager;
-
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.io.*;
-import java.util.*;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serial;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
 
 public class Maze implements IMaze {
 
@@ -64,7 +70,7 @@ public class Maze implements IMaze {
     }
 
     private static void serializeInstance(final String theFileName) {
-        /*try {
+        try {
             FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
             ObjectOutputStream toSave = new ObjectOutputStream(file);
 
@@ -78,12 +84,12 @@ public class Maze implements IMaze {
             file.close();
         } catch (IOException iOE) {
             iOE.printStackTrace();
-        }*/
+        }
     }
 
     private static IMaze deSerializeInstance(final String theFileName) throws IOException, ClassNotFoundException {
         IMaze placeHolder = null;
-        /*try {
+        try {
             FileInputStream file = new FileInputStream(theFileName + ".txt");
             ObjectInputStream toLoad = new ObjectInputStream(file);
 
@@ -101,8 +107,7 @@ public class Maze implements IMaze {
             iOE.printStackTrace();
         } catch (ClassNotFoundException e) {
             System.out.println("ClassNotFoundException is caught serial");
-        }*/
-
+        }
         return placeHolder;
     }
 
@@ -239,35 +244,15 @@ public class Maze implements IMaze {
 
         boardConnecting(board);
 
-        // delete later.
-        /*for (int i = 0; i < myMazeDimension ; i++) {
-            for (int j = 0; j < myMazeDimension ; j++) {
-                LoggerManager.showInfo("entry in matrix: " + Arrays.toString(board[i][j].curPos()));
-                for (final int[] nodeLinks : board[i][j].introLinks()) {
-                    LoggerManager.showInfo(Arrays.toString(nodeLinks));
-                }
-                LoggerManager.showInfo("\n");
-            }
-        }*/
-        // delete later.
-
         return board;
     }
 
-    // TODO possibly reduce code here.
     private void boardEntraceNExit(final Node[][] theBoard) {
         //puts the entrances on opposite sides of each other
         Random ran = new Random();
         int xOrY = ran.nextInt(2);
         int leftToRight = ran.nextInt(myMazeDimension);
         int otherWay = ran.nextInt(myMazeDimension);
-
-        // creates a position in theBoard for the start and exit nodes, where
-        // the if condition makes the exit node somewhere in
-        // the last row and some random column, and the starting node is
-        // somewhere in the first row and some random column. The else condition
-        // makes the exit node somewhere in a random row and last column, and the
-        // starting node is in some random row and first column.
         if (xOrY == 1) {
             theBoard[myMazeDimension-1][leftToRight] = theBoard[myMazeDimension-1][leftToRight].designateExit();
             theBoard[0][otherWay] = theBoard[0][otherWay].traversed();
@@ -292,14 +277,6 @@ public class Maze implements IMaze {
                 int readThrough = 0;
                 int center = 0;
                 final List<int[]> nodeValidity = findBoundOut(theBoard[i][j]);
-
-                // delete later.
-                /*for (int[] validCoordinates : nodeValidity) {
-                    LoggerManager.showInfo(Arrays.toString(validCoordinates));
-                }
-                LoggerManager.showInfo("\n");*/
-                // delete later.
-
                 Random findLink = new Random();
 
                 while (readThrough != amountOfLinks && centerBreak != center) {

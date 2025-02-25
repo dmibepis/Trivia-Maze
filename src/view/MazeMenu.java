@@ -1,15 +1,10 @@
 package view;
 
-import controller.TriviaMazeController;
-import controller.TriviaMazeControls;
 import model.IMaze;
-
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.Serializable;
 
 public class MazeMenu extends JMenuBar {
 
@@ -31,10 +26,7 @@ public class MazeMenu extends JMenuBar {
 
     private final IMaze mySingleton;
 
-    private final TriviaMazeControls myTriviaController;
-
-    public MazeMenu(final IMaze theMaze,
-                    final TriviaMazeControls theController) {
+    public MazeMenu(final IMaze theMaze) {
         super();
         myNewGame = new JMenuItem("New Game");
         myExitGame = new JMenuItem("Exit Application");
@@ -45,7 +37,6 @@ public class MazeMenu extends JMenuBar {
         myLoadSlot2 = new JMenuItem("Load 2");
         myLoadSlot3 = new JMenuItem("Load 3");
         mySingleton = theMaze;
-        myTriviaController = theController;
         menuFraming();
     }
 
@@ -95,14 +86,13 @@ public class MazeMenu extends JMenuBar {
                 } else {
                     nameFile = "Save_3";
                 }
-                /*try {
+                try {
                     mySingleton.saveGame(nameFile);
                 } catch (IOException e) {
                     System.out.println("IOException is caught");
                 } catch (ClassNotFoundException e) {
                     System.out.println("ClassNotFoundException is caught");
-                }*/
-                myTriviaController.save(nameFile);
+                }
             }
 
             if (theEvent.getSource() == myLoadSlot1 ||
@@ -115,14 +105,13 @@ public class MazeMenu extends JMenuBar {
                 } else {
                     nameFile = "Save_3";
                 }
-                /*try {
+                try {
                     mySingleton.loadGame(nameFile);
                 } catch (IOException e) {
                     System.out.println("IOException is caught");
                 } catch (ClassNotFoundException e) {
                     System.out.println("ClassNotFoundException is caught");
-                }*/
-                myTriviaController.load(nameFile);
+                }
             }
 
             if (theEvent.getSource() == myNewGame) {
