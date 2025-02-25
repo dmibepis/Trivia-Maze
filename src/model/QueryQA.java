@@ -27,7 +27,7 @@ public class QueryQA implements Serializable {
 
     private final List<Question> questions;
     private int currentIndex = 0;
-    private Question currentQuestion;
+    private final Question currentQuestion;
 
 
     /** Holds the one instance of QueryQA. */
@@ -93,7 +93,7 @@ public class QueryQA implements Serializable {
                 while (rs.next()) {
                     String rawQuestion = rs.getString("theQuestions");
                     String questionType = parseQuestionType(rawQuestion);
-                    String questionText = stripQuestionTypePrefix(rawQuestion, questionType);
+                    String questionText = stripQuestionTypePrefix(rawQuestion);
                     String answer = rs.getString("theAnswers");
                     allQuestions.add(new Question(questionType, questionText, answer));
                 }
@@ -133,7 +133,7 @@ public class QueryQA implements Serializable {
         return "Unknown";
     }
 
-    public static String stripQuestionTypePrefix(final String fullQuestionText, final String questionType) {
+    public static String stripQuestionTypePrefix(final String fullQuestionText) {
         String[] lines = fullQuestionText.split("\\n");
         if (lines.length > 2) {
             StringBuilder sb = new StringBuilder();
