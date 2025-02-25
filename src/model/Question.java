@@ -12,7 +12,7 @@ public class Question implements Serializable {
         this.questionText = questionText;
         this.answer = answer;
     }
-    
+
     public String getQuestionType() {
         return questionType;
     }

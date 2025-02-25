@@ -55,15 +55,6 @@ public class QueryQA implements Serializable {
     /** To count instances of QueryQA created. */
     private static int myInstanceCount;
 
-    /** Used to store Question Type (MC, SA, T/F) */
-    private String myQuestionType = "Unknown";
-
-    /** Used to receive the question from database. */
-    private String myQuestionQueried = "NO QUESTION WAS GENERATED";
-
-    /** Used to receive the answer from the database. */
-    private String myAnswerQueried = "NO ANSWER WAS GENERATED";
-
     static {
         RANDOM_INTEGER = new Random();
         INSTANCE_OF_QUERYQA = new QueryQA();
@@ -123,46 +114,6 @@ public class QueryQA implements Serializable {
     public Question getCurrentQuestion() {
         return currentQuestion;
     }
-
-    public void resetQuestions() {
-        currentIndex = 0;
-        Collections.shuffle(questions, RANDOM_INTEGER); // Optional: reshuffle for a new order.
-        currentQuestion = null;
-    }
-
-
-    //    /**
-//     *  Generates a random question answer pair, with respect
-//     *  to one another, from the database. This method should be
-//     *  used in tandem with getQuestion() and getAnswer(). Using this
-//     *  solely as a means to get the question and answer will not
-//     *  suffice.
-//     */
-//    public Question queryRandom() {
-//        final String columnsToQuery = "SELECT theQuestions, theAnswers FROM "
-//                + DATABASE_TABLES[RANDOM_INTEGER.nextInt(DATABASE_TABLES.length)]
-//                + " WHERE questionID = ?";
-//        try (final Connection questionAnswerDB
-//                     = Objects.requireNonNull(DriverManager.getConnection(URL),
-//                "database path was null.");
-//             final PreparedStatement statement = questionAnswerDB.prepareStatement(columnsToQuery)) {
-//            statement.setInt(1, RANDOM_INTEGER.nextInt(20) + 1);
-//            final ResultSet resultSet = statement.executeQuery();
-//
-//            if (resultSet.next()) {
-//                String rawQuestion = resultSet.getString("theQuestions");
-//                myQuestionType = parseQuestionType(rawQuestion);
-//                myQuestionQueried = stripQuestionTypePrefix(rawQuestion, myQuestionType);
-//                myAnswerQueried = resultSet.getString("theAnswers");
-//                resultSet.close();
-//                return new Question(myQuestionType, myQuestionQueried, myAnswerQueried);
-//            }
-//            resultSet.close();
-//        } catch (final SQLException theError) {
-//            LoggerManager.showWarning(theError.getMessage());
-//        }
-//        return null;
-//    }
 
     public static String parseQuestionType(final String fullQuestionText) {
         String[] lines = fullQuestionText.split("\\n");
