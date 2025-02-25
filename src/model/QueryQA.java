@@ -10,9 +10,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Objects;
-import java.util.Random;
-import java.util.Scanner;
+import java.util.*;
 
 // IN DEVELOPMENT
 
@@ -26,6 +24,11 @@ import java.util.Scanner;
  * @author Dylon Bernal
  */
 public class QueryQA implements Serializable {
+
+    private final List<Question> questions;
+    private int currentIndex = 0;
+    private final Question currentQuestion;
+
 
     /** Holds the one instance of QueryQA. */
     private static final QueryQA INSTANCE_OF_QUERYQA;
@@ -52,15 +55,6 @@ public class QueryQA implements Serializable {
     /** To count instances of QueryQA created. */
     private static int myInstanceCount;
 
-    /** Used to store Question Type (MC, SA, T/F) */
-    private String myQuestionType = "Unknown";
-
-    /** Used to receive the question from database. */
-    private String myQuestionQueried = "NO QUESTION WAS GENERATED";
-
-    /** Used to receive the answer from the database. */
-    private String myAnswerQueried = "NO ANSWER WAS GENERATED";
-
     static {
         RANDOM_INTEGER = new Random();
         INSTANCE_OF_QUERYQA = new QueryQA();
@@ -71,6 +65,9 @@ public class QueryQA implements Serializable {
         super();
         if (++myInstanceCount >= 2)
             throw new RuntimeException("second instance of QueryQA created");
+        questions = loadAllQuestions();
+        Collections.shuffle(questions);
+        currentQuestion = questions.get(currentIndex);
     }
 
     /**
@@ -83,34 +80,39 @@ public class QueryQA implements Serializable {
         return INSTANCE_OF_QUERYQA;
     }
 
-//    /**
-//     *  Generates a random question answer pair, with respect
-//     *  to one another, from the database. This method should be
-//     *  used in tandem with getQuestion() and getAnswer(). Using this
-//     *  solely as a means to get the question and answer will not
-//     *  suffice.
-//     */
-    public void queryRandom() {
-        final String columnsToQuery = "SELECT theQuestions, theAnswers FROM "
-                + DATABASE_TABLES[RANDOM_INTEGER.nextInt(DATABASE_TABLES.length)]
-                + " WHERE questionID = ?";
-        try (final Connection questionAnswerDB
-                     = Objects.requireNonNull(DriverManager.getConnection(URL),
-                "database path was null.");
-             final PreparedStatement statement = questionAnswerDB.prepareStatement(columnsToQuery)) {
-            statement.setInt(1, RANDOM_INTEGER.nextInt(20) + 1);
-            final ResultSet resultSet = statement.executeQuery();
+    private List<Question> loadAllQuestions() {
+        List<Question> allQuestions = new ArrayList<>();
+        // For each table, query all rows.
+        for (String table : DATABASE_TABLES) {
+            String query = "SELECT theQuestions, theAnswers FROM " + table;
+            try (final Connection questionAnswerDB = Objects.requireNonNull(
+                    DriverManager.getConnection(URL), "database path was null.");
+                 final PreparedStatement ps = questionAnswerDB.prepareStatement(query);
+                 final ResultSet rs = ps.executeQuery()) {
 
-            if (resultSet.next()) {
-                String rawQuestion = resultSet.getString("theQuestions");
-                myQuestionType = parseQuestionType(rawQuestion);
-                myQuestionQueried = stripQuestionTypePrefix(rawQuestion, myQuestionType);
-                myAnswerQueried = resultSet.getString("theAnswers");
+                while (rs.next()) {
+                    String rawQuestion = rs.getString("theQuestions");
+                    String questionType = parseQuestionType(rawQuestion);
+                    String questionText = stripQuestionTypePrefix(rawQuestion);
+                    String answer = rs.getString("theAnswers");
+                    allQuestions.add(new Question(questionType, questionText, answer));
+                }
+            } catch (final SQLException ex) {
+                LoggerManager.showWarning(ex.getMessage());
             }
-            resultSet.close();
-        } catch (final SQLException theError) {
-            LoggerManager.showWarning(theError.getMessage());
         }
+        return allQuestions;
+    }
+
+    public Question getNextQuestion() {
+        if (currentIndex < questions.size()) {
+            return questions.get(currentIndex++);
+        }
+        return null;
+    }
+
+    public Question getCurrentQuestion() {
+        return currentQuestion;
     }
 
     public static String parseQuestionType(final String fullQuestionText) {
@@ -131,7 +133,7 @@ public class QueryQA implements Serializable {
         return "Unknown";
     }
 
-    public static String stripQuestionTypePrefix(final String fullQuestionText, final String questionType) {
+    public static String stripQuestionTypePrefix(final String fullQuestionText) {
         String[] lines = fullQuestionText.split("\\n");
         if (lines.length > 2) {
             StringBuilder sb = new StringBuilder();
@@ -143,53 +145,6 @@ public class QueryQA implements Serializable {
         return fullQuestionText;
     }
 
-    public String getQuestionType() { return myQuestionType; }
-
-    /**
-     *  Gets the question that was randomly
-     *  generated from queryRandom(), if queryRandom()
-     *  was not used then this returns
-     *  "NO QUESTION WAS GENERATED".
-     *
-     * @return the generated question after queryRandom()
-     *         was performed.
-     */
-    public String getQuestion() { return myQuestionQueried; }
-
-    public String getQuestionNoAnswer() {
-            // Start with the stored question text (already trimmed if needed)
-            String question = myQuestionQueried.trim();
-
-            // Split the text into lines
-            String[] lines = question.split("\\n");
-            StringBuilder questionOnly = new StringBuilder();
-
-            // Iterate over each line and stop once a line starts with "A" or "-"
-            for (String line : lines) {
-                String trimmed = line.trim();
-                // If a line begins with "A" or "-" then assume it's the start of the answer choices.
-                if (trimmed.startsWith("A") || trimmed.startsWith("-")) {
-                    break;
-                }
-                // Otherwise, append the line to the question text.
-                questionOnly.append(trimmed).append(" ");
-            }
-
-            // Return the accumulated question text (trimmed)
-            return questionOnly.toString().trim();
-    }
-    /**
-     *  Gets the answer that was randomly
-     *  generated from queryRandom(), if queryRandom()
-     *  was not used then this returns
-     *  "NO ANSWER WAS GENERATED".
-     *
-     * @return the generated answer after queryRandom()
-     *         was performed.
-     */
-    public String getAnswer() {
-        return myAnswerQueried;
-    }
 
     // TODO find a better way to perform what this class does without
     //  being a apart of a QueryQA instance.

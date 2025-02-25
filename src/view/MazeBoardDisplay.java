@@ -179,11 +179,11 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         }
     }
 
-    private void repaintNode(int x, int y) {
-        int repaintX = x * mySpacingX;
-        int repaintY = mySpacingY * y - (mySpacingY/2);
-        repaint(repaintX, repaintY, mySpacingX, mySpacingY);
-    }
+//    private void repaintNode(int x, int y) {
+//        int repaintX = x * mySpacingX;
+//        int repaintY = mySpacingY * y - (mySpacingY/2);
+//        repaint(repaintX, repaintY, mySpacingX, mySpacingY);
+//    }
 
     class localPanelMouse extends MouseInputAdapter {
 

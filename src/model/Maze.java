@@ -57,7 +57,10 @@ public class Maze implements IMaze {
         this(DEFAULT_DIMENSION);
     }
 
+
     public Maze(final int theDimensions) {
+
+    public Maze(int theDimensions) {
         myTraversed = new ArrayList<>();
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
@@ -180,6 +183,7 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(LOAD_GAME, myTraversed, USABLE_MAZE);
     }
 
+
     @Serial
     protected Object readResolve() throws IOException, ClassNotFoundException {
         return getInstance();
@@ -197,6 +201,7 @@ public class Maze implements IMaze {
          myPCS.firePropertyChange(SELECT_NODE, null, thePosition);
     }
 
+
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
         if ("TRIVIA_ANSWER".equals(theEvent.getPropertyName())) {
@@ -208,14 +213,31 @@ public class Maze implements IMaze {
             } else {
 //                lockRoom(currentTriviaRoom);
             }
+
+    public void processTriviaAnswer(String userAnswer) {
+        Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
+        String expectedAnswer = currentNode.getQuestion().getAnswer().trim();
+        if (expectedAnswer.toLowerCase().startsWith("answer:")) {
+            expectedAnswer = expectedAnswer.substring("answer:".length()).trim();
+        }
+        boolean correct = userAnswer.equalsIgnoreCase(expectedAnswer);
+        myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
+        if (correct) {
+            movePlayer(currentTriviaRoom);
+        } else {
+          lockRoom(currentTriviaRoom);
         }
     }
 
+    public Question getQuestionForNode(int[] position){
+        return myMazeBoard[position[0]][position[1]].getQuestion();
+    }
 
-//    private void lockRoom(int[] position) {
-//        myMazeBoard[position[0]][position[1]].setLocked(true);
-//        myPCS.firePropertyChange("LOCK_ROOM", null, position);
-//    }
+
+    private void lockRoom(int[] position) {
+        //myMazeBoard[position[0]][position[1]].setLocked(true);
+        myPCS.firePropertyChange("LOCK_ROOM", null, position);
+    }
 
 
     @Override
@@ -236,7 +258,8 @@ public class Maze implements IMaze {
         //puts the nodes on the board
         for (int i = 0; i < myMazeDimension ; i++) {
             for (int j = 0; j < myMazeDimension ; j++) {
-                board[i][j] = new Node((new int[]{i, j}), false, new ArrayList<>(), false, 0);
+                board[i][j] = new Node((new int[]{i, j}), false, new ArrayList<>(), false, 0,
+                        queryQA.getNextQuestion());
             }
         }
 

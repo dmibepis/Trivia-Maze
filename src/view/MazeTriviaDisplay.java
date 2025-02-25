@@ -1,7 +1,6 @@
 package view;
 
-import model.QueryQA;
-import model.PropertyChangeController;
+import model.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -11,7 +10,6 @@ import java.beans.PropertyChangeListener;
 public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener {
     private static final Dimension DIMENSION = new Dimension(300,600);
 
-    private final QueryQA queryQA;
 
     private final JLabel questionLabel;
     private final JTextField shortAnswerField;
@@ -30,20 +28,15 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
 
 
     public MazeTriviaDisplay(PropertyChangeController gameController) {
-        queryQA = QueryQA.getInstance();
-
         setPreferredSize(DIMENSION);
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
         gameController.addPropertyChangeListener(this);
 
-
-        // UI Components
         questionLabel = new JLabel("Move to a room to get a trivia question!", SwingConstants.CENTER);
         submitButton = new JButton("Submit");
         feedbackLabel = new JLabel("", SwingConstants.CENTER);
-        // Button Listeners
         submitButton.addActionListener(e -> submitAnswer());
 
         shortAnswerField = new JTextField();
@@ -104,74 +97,65 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
 
     // Listen for "QUESTION_DISPLAY" event
     @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-        if ("QUESTION_DISPLAY".equals(evt.getPropertyName())) {
-            queryQA.queryRandom();
-            String fullQuestion = queryQA.getQuestionNoAnswer();
-            System.out.println(fullQuestion);
+    public void propertyChange(PropertyChangeEvent theEvent) {
+        if ("QUESTION_DISPLAY".equals(theEvent.getPropertyName())) {
+            int[] currentRoom = (int[]) theEvent.getNewValue();
+            Question currentQuestion = ((Maze) Maze.getInstance()).getQuestionForNode(currentRoom);
             feedbackLabel.setText("");
-            String questionType = queryQA.getQuestionType();
-            questionLabel.setText(fullQuestion);
-
-            // Clear All Answers
+            updateUIForQuestion(currentQuestion);
+            // Clear any previous answers.
             shortAnswerField.setText("");
             trueFalseGroup.clearSelection();
             multipleChoiceGroup.clearSelection();
 
-            updateUIForQuestionType(questionType);
 
         }
-        else if ("TRIVIA_FEEDBACK".equals(evt.getPropertyName())) {
-            boolean correct = (boolean) evt.getNewValue();
+        else if ("TRIVIA_FEEDBACK".equals(theEvent.getPropertyName())) {
+            boolean correct = (boolean) theEvent.getNewValue();
             if (correct) {
                 feedbackLabel.setText("Correct! Moving to next room...");
             } else {
                 feedbackLabel.setText("Wrong! Try again.");
             }
+        } else if ("LOCK_ROOM".equals(theEvent.getPropertyName())) {
+
         }
     }
 
-    private void updateUIForQuestionType(String questionType) {
+    private void updateUIForQuestion(Question theQuestion) {
         shortAnswerField.setVisible(false);
         trueFalsePanel.setVisible(false);
         multipleChoicePanel.setVisible(false);
 
-        if ("Short Answer".equals(questionType)) {
-            shortAnswerField.setVisible(true);
-        } else if ("True/False".equals(questionType)) {
-            trueFalsePanel.setVisible(true);
-        } else if ("Multiple Choice".equals(questionType)) {
-            multipleChoicePanel.setVisible(true);
+        String questionType = theQuestion.getQuestionType();
+        String pureQuestion = theQuestion.getQuestionWithoutChoices();
 
-            String rawQuestion = queryQA.getQuestion();
-            String[] lines = rawQuestion.split("\\n");
-            StringBuilder questionOnlyBuilder = new StringBuilder();
-            String aOption = "";
-            String bOption = "";
-            String cOption = "";
-            String dOption = "";
-
-            for (String line : lines) {
-                String trimmed = line.trim();
-                if (trimmed.startsWith("A)")) {
-                    aOption = trimmed;
-                } else if (trimmed.startsWith("B)")) {
-                    bOption = trimmed;
-                } else if (trimmed.startsWith("C)")) {
-                    cOption = trimmed;
-                } else if (trimmed.startsWith("D)")) {
-                    dOption = trimmed;
-                } else {
-                    questionOnlyBuilder.append(trimmed).append(" ");
+        switch (questionType) {
+            case "Short Answer" -> {
+                shortAnswerField.setVisible(true);
+                questionLabel.setText(pureQuestion);
+            }
+            case "True/False" -> {
+                trueFalsePanel.setVisible(true);
+                questionLabel.setText(pureQuestion);
+            }
+            case "Multiple Choice" -> {
+                multipleChoicePanel.setVisible(true);
+                questionLabel.setText(pureQuestion);
+                String[] choices = theQuestion.getAnswerChoices().split("\\n");
+                if (choices.length > 0) {
+                    optionA.setText(choices[0].trim());
+                }
+                if (choices.length > 1) {
+                    optionB.setText(choices[1].trim());
+                }
+                if (choices.length > 2) {
+                    optionC.setText(choices[2].trim());
+                }
+                if (choices.length > 3) {
+                    optionD.setText(choices[3].trim());
                 }
             }
-            questionLabel.setText(questionOnlyBuilder.toString().trim());
-            optionA.setText(!aOption.isEmpty() ? aOption : "A)");
-            optionB.setText(!bOption.isEmpty() ? bOption : "B)");
-            optionC.setText(!cOption.isEmpty() ? cOption : "C)");
-            optionD.setText(!dOption.isEmpty() ? dOption : "D)");
-        } else {
-            shortAnswerField.setVisible(true);
         }
         revalidate();
         repaint();
@@ -187,7 +171,7 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         } else if (trueFalsePanel.isVisible()) {
             if (trueRadio.isSelected()) {
                 userAnswer = "True";
-            } else if (falseRadio.isSelected()) {
+            } else {
                 userAnswer = "False";
             }
 
@@ -198,12 +182,12 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
                 userAnswer = optionB.getText();
             } else if (optionC.isSelected()) {
                 userAnswer = optionC.getText();
-            } else if (optionD.isSelected()) {
+            } else {
                 userAnswer = optionD.getText();
             }
         }
 
         // Fire the user's answer to the controller
-        firePropertyChange("TRIVIA_ANSWER", null, userAnswer);
+        Maze.getInstance().processTriviaAnswer(userAnswer);
     }
 }
