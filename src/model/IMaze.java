@@ -15,7 +15,6 @@ public interface IMaze extends PropertyChangeController {
 
     void loadGame(String theName) throws IOException, ClassNotFoundException;
 
-    void propertyChange(PropertyChangeEvent theEvent);
     int[] getExit();
 
     ArrayList<int[]> getTrav();
@@ -29,4 +28,6 @@ public interface IMaze extends PropertyChangeController {
      *  Advances the time in the Maze.
      */
     void advanceTime();
+
+    void processTriviaAnswer(String userAnswer);
 }

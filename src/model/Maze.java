@@ -168,6 +168,7 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(LOAD_GAME, myTraversed, USABLE_MAZE);
     }
 
+
     @Serial
     private Object readResolve() throws IOException, ClassNotFoundException {
         return this;
@@ -185,19 +186,23 @@ public class Maze implements IMaze {
          myPCS.firePropertyChange(SELECT_NODE, null, position);
     }
 
-    @Override
-    public void propertyChange(PropertyChangeEvent theEvent) {
-        if ("TRIVIA_ANSWER".equals(theEvent.getPropertyName())) {
-            String playerAnswer = (String) theEvent.getNewValue();
-            boolean correct = playerAnswer.equalsIgnoreCase(queryQA.getAnswer());
-            myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
-            if (correct) {
-                movePlayer(currentTriviaRoom);
-            } else {
+    public void processTriviaAnswer(String userAnswer) {
+        System.out.println(" " + userAnswer);
+        System.out.println(" " + queryQA.getAnswer().trim());
+        String expectedAnswer = queryQA.getAnswer().trim();
+        if (expectedAnswer.toLowerCase().startsWith("answer:")) {
+            expectedAnswer = expectedAnswer.substring("answer:".length()).trim();
+        }
+        boolean correct = userAnswer.equalsIgnoreCase(expectedAnswer);
+        System.out.print(correct);
+        myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
+        if (correct) {
+            movePlayer(currentTriviaRoom);
+        } else {
 //                lockRoom(currentTriviaRoom);
-            }
         }
     }
+
 
 
 //    private void lockRoom(int[] position) {
