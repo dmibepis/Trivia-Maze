@@ -107,8 +107,6 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
             shortAnswerField.setText("");
             trueFalseGroup.clearSelection();
             multipleChoiceGroup.clearSelection();
-
-
         }
         else if ("TRIVIA_FEEDBACK".equals(theEvent.getPropertyName())) {
             boolean correct = (boolean) theEvent.getNewValue();
@@ -130,18 +128,25 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         String questionType = theQuestion.getQuestionType();
         String pureQuestion = theQuestion.getQuestionWithoutChoices();
 
+        String htmlWrappedQuestion = "<html>"
+                + "<div style='width:200px; text-align:center;'>"
+                + pureQuestion
+                + "</div>"
+                + "</html>";
+
+
         switch (questionType) {
             case "Short Answer" -> {
                 shortAnswerField.setVisible(true);
-                questionLabel.setText(pureQuestion);
+                questionLabel.setText(htmlWrappedQuestion);
             }
             case "True/False" -> {
                 trueFalsePanel.setVisible(true);
-                questionLabel.setText(pureQuestion);
+                questionLabel.setText(htmlWrappedQuestion);
             }
             case "Multiple Choice" -> {
                 multipleChoicePanel.setVisible(true);
-                questionLabel.setText(pureQuestion);
+                questionLabel.setText(htmlWrappedQuestion);
                 String[] choices = theQuestion.getAnswerChoices().split("\\n");
                 if (choices.length > 0) {
                     optionA.setText(choices[0].trim());
