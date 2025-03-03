@@ -25,7 +25,7 @@ public class Maze implements IMaze {
     private static final int DEFAULT_DIMENSION = 5;
 
     /** The instance of maze to be used as a singleton */
-    private static IMaze USABLE_MAZE = new Maze();
+    private static final IMaze USABLE_MAZE = new Maze();
 
     /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
@@ -69,7 +69,7 @@ public class Maze implements IMaze {
         return USABLE_MAZE;
     }
 
-    private static void serializeInstance(String theFileName) {
+    private void serializeInstance(String theFileName) {
         try {
             FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
             ObjectOutputStream toSave = new ObjectOutputStream(file);
@@ -87,7 +87,7 @@ public class Maze implements IMaze {
         }
     }
 
-    private static IMaze deSerializeInstance(String theFileName) throws IOException, ClassNotFoundException {
+    private IMaze deSerializeInstance(String theFileName) throws IOException, ClassNotFoundException {
         IMaze placeHolder = null;
         try {
             FileInputStream file = new FileInputStream(theFileName + ".txt");
@@ -98,6 +98,8 @@ public class Maze implements IMaze {
             for (int[] within : placeHolder.getTrav()) {
                 System.out.println("LOADED TRAVERSALS: " + Arrays.toString(within));
             }
+
+            manualLoading(placeHolder);
 
             toLoad.close();
             file.close();
@@ -141,6 +143,15 @@ public class Maze implements IMaze {
     public int[] getExit() {
         return myExit;
     }
+
+    @Override
+    public long getTime() {return myTimerInMS;}
+
+    @Override
+    public Node[][] getBoard() {return myMazeBoard;}
+
+    @Override
+    public List<TriviaQuestion> getQuestions() {return myTriviaQuestionList;}
 
     @Override
     public ArrayList<int[]> getTrav() {
@@ -331,6 +342,25 @@ public class Maze implements IMaze {
                     }
                     center++;
                 }
+            }
+        }
+    }
+
+    private void manualLoading(IMaze theLoading) {
+        myTriviaQuestionList.clear();
+        myTriviaQuestionList.addAll(theLoading.getQuestions());
+
+        myTraversed.clear();
+        myTraversed.addAll(theLoading.getTrav());
+
+        myExit = theLoading.getExit();
+
+        myTimerInMS = theLoading.getTime();
+
+        for (int i = 0; i < myMazeDimension ; i++) {
+            for (int j = 0; j < myMazeDimension ; j++) {
+                System.out.println(i + " " + j);
+                myMazeBoard[i][j] = myMazeBoard[i][j].inserting(theLoading.getBoard()[i][j]);
             }
         }
     }

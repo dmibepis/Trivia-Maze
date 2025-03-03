@@ -1,5 +1,7 @@
 package model;
 
+import java.io.Serializable;
+
 /**
  *  Defines the behaviors of a Trivia Question. The behaviors
  *  of a Trivia Question only involve getting information about
@@ -7,7 +9,7 @@ package model;
  *
  * @author Dylon Bernal
  */
-public interface TriviaQuestion {
+public interface TriviaQuestion extends Serializable {
     String getQuestionType();
     String getQuestion();
     String getAnswer();

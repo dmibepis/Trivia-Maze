@@ -18,6 +18,12 @@ public interface IMaze extends PropertyChangeController, Serializable {
 
     int[] getExit();
 
+    long getTime();
+
+    Node[][] getBoard();
+
+    List<TriviaQuestion> getQuestions();
+
     ArrayList<int[]> getTrav();
 
     int getDimension();

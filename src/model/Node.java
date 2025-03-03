@@ -77,4 +77,7 @@ public class Node implements INode {
     public Node restarting() {
         return new Node(myCoordinates, false, new ArrayList<>(), false, 0, myTriviaQuestion);
     }
+
+    @Override
+    public Node inserting(Node theInsertion) { return theInsertion;}
 }
