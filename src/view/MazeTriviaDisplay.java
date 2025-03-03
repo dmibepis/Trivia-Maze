@@ -100,9 +100,9 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
     public void propertyChange(PropertyChangeEvent theEvent) {
         if ("QUESTION_DISPLAY".equals(theEvent.getPropertyName())) {
             int[] currentRoom = (int[]) theEvent.getNewValue();
-            Question currentQuestion = ((Maze) Maze.getInstance()).getQuestionForNode(currentRoom);
+            //Question currentQuestion = ((Maze) Maze.getInstance()).getQuestionForNode(currentRoom);
             feedbackLabel.setText("");
-            updateUIForQuestion(currentQuestion);
+            //updateUIForQuestion(currentQuestion);
             // Clear any previous answers.
             shortAnswerField.setText("");
             trueFalseGroup.clearSelection();

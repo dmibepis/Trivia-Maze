@@ -34,7 +34,9 @@ public class Maze implements IMaze {
     private final int myMazeDimension;
 
     /** Calls on the query model */
-    private final QueryQA queryQA;
+    private final QueryQA myQueryQA;
+
+    private final List<TriviaQuestion> myTriviaQuestionList = new ArrayList<>();
 
     /** Gives the exit to the maze via array */
     private int[] myExit;
@@ -47,6 +49,7 @@ public class Maze implements IMaze {
 
     private final List<int[]> myTraversed;
 
+    /** Holds the elapsed time for this maze. */
     private long myTimerInMS;
 
     public Maze() {
@@ -54,10 +57,11 @@ public class Maze implements IMaze {
     }
 
     public Maze(int theDimensions) {
-        queryQA = QueryQA.getInstance();
+        myQueryQA = QueryQA.getInstance();
         myTraversed = new ArrayList<>();
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
+        fillTriviaQuestionListRandomly();
         myMazeBoard = boardCreation();
     }
 
@@ -124,6 +128,8 @@ public class Maze implements IMaze {
         boardEntraceNExit(myMazeBoard);
 
         boardConnecting(myMazeBoard);
+
+        myTimerInMS = 0;
     }
 
     @Override
@@ -195,7 +201,7 @@ public class Maze implements IMaze {
 
     public void processTriviaAnswer(String userAnswer) {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
-        String expectedAnswer = currentNode.getQuestion().getAnswer().trim();
+        String expectedAnswer = currentNode.getTriviaQuestion().getAnswer().trim();
         if (expectedAnswer.toLowerCase().startsWith("answer:")) {
             expectedAnswer = expectedAnswer.substring("answer:".length()).trim();
         }
@@ -208,8 +214,8 @@ public class Maze implements IMaze {
         }
     }
 
-    public Question getQuestionForNode(int[] position){
-        return myMazeBoard[position[0]][position[1]].getQuestion();
+    public TriviaQuestion getQuestionForNode(int[] position){
+        return myMazeBoard[position[0]][position[1]].getTriviaQuestion();
     }
 
 
@@ -237,8 +243,11 @@ public class Maze implements IMaze {
         //puts the nodes on the board
         for (int i = 0; i < myMazeDimension ; i++) {
             for (int j = 0; j < myMazeDimension ; j++) {
-                board[i][j] = new Node((new int[]{i, j}), false, new ArrayList<>(), false, 0,
-                        queryQA.getNextQuestion());
+                board[i][j] = new Node((new int[]{i, j}),
+                        false, new ArrayList<>(),
+                        false,
+                        0, new TriviaQTrueFalse(
+                                "", "", "", ""));
             }
         }
 
@@ -246,15 +255,35 @@ public class Maze implements IMaze {
 
         boardConnecting(board);
 
+        // delete later.
+        /*for (int i = 0; i < myMazeDimension ; i++) {
+            for (int j = 0; j < myMazeDimension ; j++) {
+                LoggerManager.showInfo("entry in matrix: " + Arrays.toString(board[i][j].curPos()));
+                for (final int[] nodeLinks : board[i][j].introLinks()) {
+                    LoggerManager.showInfo(Arrays.toString(nodeLinks));
+                }
+                LoggerManager.showInfo("\n");
+            }
+        }*/
+        // delete later.
+
         return board;
     }
 
-    private void boardEntraceNExit(Node[][] theBoard) {
+    // TODO possibly reduce code here.
+    private void boardEntraceNExit(final Node[][] theBoard) {
         //puts the entrances on opposite sides of each other
         Random ran = new Random();
         int xOrY = ran.nextInt(2);
         int leftToRight = ran.nextInt(myMazeDimension);
         int otherWay = ran.nextInt(myMazeDimension);
+
+        // creates a position in theBoard for the start and exit nodes, where
+        // the if condition makes the exit node somewhere in
+        // the last row and some random column, and the starting node is
+        // somewhere in the first row and some random column. The else condition
+        // makes the exit node somewhere in a random row and last column, and the
+        // starting node is in some random row and first column.
         if (xOrY == 1) {
             theBoard[myMazeDimension-1][leftToRight] = theBoard[myMazeDimension-1][leftToRight].designateExit();
             theBoard[0][otherWay] = theBoard[0][otherWay].traversed();
@@ -270,7 +299,7 @@ public class Maze implements IMaze {
         }
     }
 
-    private void boardConnecting(Node[][] theBoard) {
+    private void boardConnecting(final Node[][] theBoard) {
         final int amountOfLinks = 2;
         final int centerBreak = 8;
 
@@ -279,6 +308,14 @@ public class Maze implements IMaze {
                 int readThrough = 0;
                 int center = 0;
                 final List<int[]> nodeValidity = findBoundOut(theBoard[i][j]);
+
+                // delete later.
+                /*for (int[] validCoordinates : nodeValidity) {
+                    LoggerManager.showInfo(Arrays.toString(validCoordinates));
+                }
+                LoggerManager.showInfo("\n");*/
+                // delete later.
+
                 Random findLink = new Random();
 
                 while (readThrough != amountOfLinks && centerBreak != center) {
@@ -327,6 +364,14 @@ public class Maze implements IMaze {
         }
 
         return traversable;
+    }
+
+    private void fillTriviaQuestionListRandomly() {
+        for (int i = 0; i < myMazeDimension * myMazeDimension; i++) {
+            myTriviaQuestionList.add(TriviaQuestionFactory
+                    .createRandomTriviaQuestion(myQueryQA));
+            myQueryQA.queryRandomQuestion();
+        }
     }
 
     @Override
