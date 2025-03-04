@@ -67,8 +67,11 @@ public class QueryQA implements Serializable {
     private static final int TABLE_5_ROWS = 20;
 
     /** Holds the tables in model_data.db */
+    /*private static final String[] DATABASE_TABLES
+            = {TABLE_1, TABLE_2, TABLE_3, TABLE_4, TABLE_5};*/
+
     private static final String[] DATABASE_TABLES
-            = {TABLE_1, TABLE_2, TABLE_3, TABLE_4, TABLE_5};
+            = {TABLE_1};
 
     /** To count instances of QueryQA created. */
     private static int myInstanceCount;
@@ -84,8 +87,6 @@ public class QueryQA implements Serializable {
 
     /** Holds the trivia questions answer. */
     private String myAnswer;
-
-    private String myTable;
 
     static {
         RANDOM_INTEGER = new Random();
@@ -120,7 +121,6 @@ public class QueryQA implements Serializable {
      */
     public void queryRandomQuestion() {
         final String dbTable = DATABASE_TABLES[RANDOM_INTEGER.nextInt(DATABASE_TABLES.length)];
-        myTable = dbTable;
         final String columnsToQuery = "SELECT QuestionType, Question, QuestionChoice, Answer FROM "
                 + dbTable + " WHERE QuestionID = ?";
         try (final Connection questionAnswerDB
@@ -130,7 +130,7 @@ public class QueryQA implements Serializable {
                      = questionAnswerDB.prepareStatement(columnsToQuery)) {
 
             statement.setInt(1,
-                    RANDOM_INTEGER.nextInt(TABLES_TO_ROW_COUNTS.get(dbTable) + 1));
+                    RANDOM_INTEGER.nextInt(TABLES_TO_ROW_COUNTS.get(dbTable)) + 1);
             final ResultSet resultSet = statement.executeQuery();
             if (resultSet.next()) {
                 myQuestionType = resultSet.getString("QuestionType");
@@ -142,10 +142,6 @@ public class QueryQA implements Serializable {
         } catch (final SQLException theError) {
             LoggerManager.showInfo(theError);
         }
-    }
-
-    public void printTable() {
-        LoggerManager.showInfo(myTable + "\n" + myQuestionType);
     }
 
     /**
