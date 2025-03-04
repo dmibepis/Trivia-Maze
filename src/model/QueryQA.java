@@ -67,11 +67,8 @@ public class QueryQA implements Serializable {
     private static final int TABLE_5_ROWS = 20;
 
     /** Holds the tables in model_data.db */
-    /*private static final String[] DATABASE_TABLES
-            = {TABLE_1, TABLE_2, TABLE_3, TABLE_4, TABLE_5};*/
-
     private static final String[] DATABASE_TABLES
-            = {TABLE_1};
+            = {TABLE_1, TABLE_2, TABLE_3, TABLE_4, TABLE_5};
 
     /** To count instances of QueryQA created. */
     private static int myInstanceCount;
