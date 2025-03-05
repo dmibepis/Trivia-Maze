@@ -72,6 +72,10 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private void drawNodes(Graphics2D the2D) {
         int[] exitNode = mySingleton.getExit();
+        int[] curPos = null;
+        if (mySingleton.getCurrentRoom() != null ) {
+            curPos = mySingleton.getCurrentRoom();
+        }
         for (int i = 1; i < mySlots; i += 2) {
             for (int j = 1; j < mySlots; j += 2) {
                 //use the calculations from these when adjusting nodes since it was calculated by Y offset.
@@ -88,6 +92,13 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 for (int[] within : myTraNodes) {
                     if (within[0] == j/2 && within[1] == i/2) {
                         the2D.setColor(Color.GREEN);
+                    }
+                }
+
+                //colors the current node differently.
+                if (curPos != null) {
+                    if (curPos[0] == j/2 && curPos[1] == i/2) {
+                        the2D.setColor(Color.ORANGE);
                     }
                 }
 

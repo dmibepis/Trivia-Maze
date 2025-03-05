@@ -1,5 +1,9 @@
 package controller;
 
+import Logging.LoggerManager;
+import model.QueryQA;
+import model.TriviaQuestion;
+import model.TriviaQuestionFactory;
 import view.MazeDisplay;
 
 public class TriviaMazeController {

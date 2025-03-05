@@ -33,8 +33,8 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
         myExternalMainPanel.add(mazePanel, BorderLayout.WEST);
 
-        /*JPanel triviaPanel = new MazeTriviaDisplay(MAZE_BOARD);
-        myExternalMainPanel.add(triviaPanel, BorderLayout.EAST);*/
+        JPanel triviaPanel = new MazeTriviaDisplay(MAZE_BOARD);
+        myExternalMainPanel.add(triviaPanel, BorderLayout.EAST);
 
         JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         myTimerPanel = new TimerElapse(MAZE_BOARD);

@@ -69,51 +69,6 @@ public class Maze implements IMaze {
         return USABLE_MAZE;
     }
 
-    private void serializeInstance(String theFileName) {
-        try {
-            FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
-            ObjectOutputStream toSave = new ObjectOutputStream(file);
-
-            toSave.writeObject(getInstance());
-
-            for (int[] within : getInstance().getTrav()) {
-                System.out.println("SAVED TRAVERSALS: " + Arrays.toString(within));
-            }
-
-            toSave.close();
-            file.close();
-        } catch (IOException iOE) {
-            iOE.printStackTrace();
-        }
-    }
-
-    private IMaze deSerializeInstance(String theFileName) throws IOException, ClassNotFoundException {
-        IMaze placeHolder = null;
-        try {
-            FileInputStream file = new FileInputStream(theFileName + ".txt");
-            ObjectInputStream toLoad = new ObjectInputStream(file);
-
-            placeHolder = (IMaze) toLoad.readObject();
-
-            for (int[] within : placeHolder.getTrav()) {
-                System.out.println("LOADED TRAVERSALS: " + Arrays.toString(within));
-            }
-
-            manualLoading(placeHolder);
-
-            toLoad.close();
-            file.close();
-
-        } catch (IOException iOE) {
-            System.out.println("IOException is caught serial");
-            iOE.printStackTrace();
-        } catch (ClassNotFoundException e) {
-            System.out.println("ClassNotFoundException is caught serial");
-        }
-
-        return placeHolder;
-    }
-
     @Override
     public void resetGame() {
         myPCS.firePropertyChange(NEW_GAME, null, true);
@@ -163,6 +118,9 @@ public class Maze implements IMaze {
         return myMazeDimension;
     }
 
+    @Override
+    public int[] getCurrentRoom() {return currentTriviaRoom;}
+
     // Logic to only move player if the question is already answered or if the user
     // answers the question correctly.
     @Override
@@ -180,13 +138,13 @@ public class Maze implements IMaze {
     }
 
     @Override
-    public void saveGame(String theName) throws IOException, ClassNotFoundException {
+    public void saveGame(String theName) {
         serializeInstance(theName);
         System.out.println("SAVE GAME " + this);
     }
 
     @Override
-    public void loadGame(String theName) throws IOException, ClassNotFoundException {
+    public void loadGame(String theName) {
         deSerializeInstance(theName);
         System.out.println("LOAD GAME " + this);
         myPCS.firePropertyChange(LOAD_GAME, myTraversed, USABLE_MAZE);
@@ -207,6 +165,7 @@ public class Maze implements IMaze {
     private void movePlayer(int[] position) {
         myMazeBoard[position[0]][position[1]] =
                 myMazeBoard[position[0]][position[1]].traversed();
+        myTraversed.add(position);
         myPCS.firePropertyChange(SELECT_NODE, null, position);
     }
 
@@ -344,6 +303,49 @@ public class Maze implements IMaze {
                 }
             }
         }
+    }
+
+    private void serializeInstance(String theFileName) {
+        try {
+            FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
+            ObjectOutputStream toSave = new ObjectOutputStream(file);
+
+            toSave.writeObject(getInstance());
+
+            for (int[] within : getInstance().getTrav()) {
+                System.out.println("SAVED TRAVERSALS: " + Arrays.toString(within));
+            }
+
+            toSave.close();
+            file.close();
+        } catch (IOException iOE) {
+            System.out.println("IOException is caught serial");
+        }
+    }
+
+    private void deSerializeInstance(String theFileName) {
+        IMaze placeHolder = null;
+        try {
+            FileInputStream file = new FileInputStream(theFileName + ".txt");
+            ObjectInputStream toLoad = new ObjectInputStream(file);
+
+            placeHolder = (IMaze) toLoad.readObject();
+
+            for (int[] within : placeHolder.getTrav()) {
+                System.out.println("LOADED TRAVERSALS: " + Arrays.toString(within));
+            }
+
+            manualLoading(placeHolder);
+
+            toLoad.close();
+            file.close();
+
+        } catch (IOException iOE) {
+            System.out.println("IOException is caught deserial");
+        } catch (ClassNotFoundException e) {
+            System.out.println("ClassNotFoundException is caught deserial");
+        }
+
     }
 
     private void manualLoading(IMaze theLoading) {
