@@ -85,8 +85,6 @@ public class QueryQA implements Serializable {
     /** Holds the trivia questions answer. */
     private String myAnswer;
 
-    private String myTable;
-
     static {
         RANDOM_INTEGER = new Random();
         TABLES_TO_ROW_COUNTS = new HashMap<>();
@@ -120,7 +118,6 @@ public class QueryQA implements Serializable {
      */
     public void queryRandomQuestion() {
         final String dbTable = DATABASE_TABLES[RANDOM_INTEGER.nextInt(DATABASE_TABLES.length)];
-        myTable = dbTable;
         final String columnsToQuery = "SELECT QuestionType, Question, QuestionChoice, Answer FROM "
                 + dbTable + " WHERE QuestionID = ?";
         try (final Connection questionAnswerDB
@@ -130,7 +127,7 @@ public class QueryQA implements Serializable {
                      = questionAnswerDB.prepareStatement(columnsToQuery)) {
 
             statement.setInt(1,
-                    RANDOM_INTEGER.nextInt(TABLES_TO_ROW_COUNTS.get(dbTable) + 1));
+                    RANDOM_INTEGER.nextInt(TABLES_TO_ROW_COUNTS.get(dbTable)) + 1);
             final ResultSet resultSet = statement.executeQuery();
             if (resultSet.next()) {
                 myQuestionType = resultSet.getString("QuestionType");
@@ -142,10 +139,6 @@ public class QueryQA implements Serializable {
         } catch (final SQLException theError) {
             LoggerManager.showInfo(theError);
         }
-    }
-
-    public void printTable() {
-        LoggerManager.showInfo(myTable + "\n" + myQuestionType);
     }
 
     /**

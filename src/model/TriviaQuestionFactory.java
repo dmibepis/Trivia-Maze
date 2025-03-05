@@ -24,8 +24,6 @@ public final class TriviaQuestionFactory {
                 MOCK_STATEMENT);
         final String questionType = theQueryQAInstance.getMyQuestionType();
 
-        theQueryQAInstance.printTable();
-
         triviaQuestion = switch (questionType) {
             case QUESTION_TYPE_1 -> new TriviaQMultipleChoice(questionType,
                     theQueryQAInstance.getMyQuestion(),
