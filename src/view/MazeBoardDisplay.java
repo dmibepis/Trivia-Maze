@@ -34,6 +34,8 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private final List<int[]> myTraNodes = new ArrayList<>();
 
+    private final List<int[]> myDisCons = new ArrayList<>();
+
     final int mySlots;
     final int mySpacingX;
     final int mySpacingY;
@@ -135,6 +137,15 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 }
             }
         }
+
+        for (int[] within : myDisCons) {
+            final Shape line = new Line2D.Double(
+                    mySpacingX * (within[0] * 2 + 1) + mySpacingX/2, mySpacingY * (within[1] * 2 + 1),
+                    mySpacingX * (within[2] * 2 + 1)+ mySpacingX/2, mySpacingY * (within[3] * 2 + 1));
+            theLinkage.setColor(Color.RED);
+            theLinkage.fill(line);
+            theLinkage.draw(line);
+        }
     }
 
     @Override
@@ -166,25 +177,26 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 break;
             case NEW_GAME:
                 myTraNodes.clear();
+                myDisCons.clear();
                 repaint();
                 break;
             case LOAD_GAME:
-                System.out.println("Before nodes: ");
-                for (int[] within : myTraNodes) {
-                    System.out.println(Arrays.toString(within));
-                }
                 myTraNodes.clear();
                 ArrayList<?> check = (ArrayList<?>) propertyChangeEvent.getOldValue();
                 for (int i = 0; i <= check.size() - 1; i++) {
-                    System.out.println("Loaded.");
                     final int[] we = (int[]) check.get(i);
                     myTraNodes.add(we);
                 }
-                System.out.println("After nodes: ");
-                for (int[] within : myTraNodes) {
-                    System.out.println(Arrays.toString(within));
+                myDisCons.clear();
+                ArrayList<?> check1 = (ArrayList<?>) propertyChangeEvent.getNewValue();
+                for (int i = 0; i <= check1.size() - 1; i++) {
+                    final int[] we = (int[]) check.get(i);
+                    myDisCons.add(we);
                 }
-                System.out.println("Received. " + mySingleton);
+                repaint();
+                break;
+            case CUT_CONNECTION:
+                myDisCons.add((int[]) propertyChangeEvent.getNewValue());
                 repaint();
                 break;
         }

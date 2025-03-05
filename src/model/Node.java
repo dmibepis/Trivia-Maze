@@ -49,6 +49,17 @@ public class Node implements INode {
     }
 
     @Override
+    public Node lessLink(int[] theCoords) {
+        List<int[]> copy = new ArrayList<>(myLinks);
+        for (int i = 0; i < myLinks.size(); i++) {
+            if (myLinks.get(i)[0] == theCoords[0] && myLinks.get(i)[1] == theCoords[1]) {
+                copy.remove(i);
+            }
+        }
+        return new Node(myCoordinates, myExit, copy, myTraversed, myAttempts, myTriviaQuestion);
+    }
+
+    @Override
     public List<int[]> introLinks(){
         return myLinks;
     }

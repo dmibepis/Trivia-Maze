@@ -35,6 +35,8 @@ public interface INode extends Serializable {
 
     Node moreLink(int[] theCoords);
 
+    Node lessLink(int[] theCoords);
+
     List<int[]> introLinks();
 
     /**

@@ -6,6 +6,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Random;
 
 public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener {
     private static final Dimension DIMENSION = new Dimension(300,600);
