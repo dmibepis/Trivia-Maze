@@ -121,13 +121,12 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         }
     }
 
-    private void updateUIForQuestion(TriviaQuestion theQuestion) {
+    private void updateUIForQuestion(final TriviaQuestion theQuestion) {
         shortAnswerField.setVisible(false);
         trueFalsePanel.setVisible(false);
         multipleChoicePanel.setVisible(false);
 
         String questionType = theQuestion.getQuestionType();
-        //String pureQuestion = theQuestion.getQuestionWithoutChoices();
         String pureQuestion = theQuestion.getQuestion();
 
         String htmlWrappedQuestion = "<html>"
