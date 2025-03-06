@@ -38,7 +38,7 @@ public class Maze implements IMaze {
     /** Calls on the query model */
     private final QueryQA myQueryQA;
 
-    private final List<TriviaQuestion> myTriviaQuestionList = new ArrayList<>();
+    private final List<ITriviaQuestion> myITriviaQuestionList = new ArrayList<>();
 
     /** Gives the exit to the maze via array */
     private int[] myExit;
@@ -215,7 +215,7 @@ public class Maze implements IMaze {
     }
 
     @Override
-    public TriviaQuestion getCurrentTriviaQuestion() {
+    public ITriviaQuestion getCurrentTriviaQuestion() {
         return myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]].getTriviaQuestion();
     }
 
@@ -249,7 +249,7 @@ public class Maze implements IMaze {
                         false, new ArrayList<>(),
                         false,
                         0,
-                        myTriviaQuestionList.get(new Random().nextInt(myTriviaQuestionList.size())));
+                        myITriviaQuestionList.get(new Random().nextInt(myITriviaQuestionList.size())));
             }
         }
 
@@ -351,7 +351,7 @@ public class Maze implements IMaze {
 
     private void fillTriviaQuestionListRandomly() {
         for (int i = 0; i < myMazeDimension * myMazeDimension; i++) {
-            myTriviaQuestionList.add(TriviaQuestionFactory
+            myITriviaQuestionList.add(TriviaQuestionFactory
                     .createRandomTriviaQuestion(myQueryQA));
             myQueryQA.queryRandomQuestion();
         }

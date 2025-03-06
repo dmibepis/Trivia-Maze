@@ -17,14 +17,14 @@ public final class TriviaQuestionFactory {
 
     private static final String MOCK_STATEMENT = "THIS IS A MOCK";
 
-    public static TriviaQuestion createRandomTriviaQuestion(final QueryQA theQueryQAInstance) {
-        TriviaQuestion triviaQuestion = new MockTriviaQ(MOCK_STATEMENT,
+    public static ITriviaQuestion createRandomTriviaQuestion(final QueryQA theQueryQAInstance) {
+        ITriviaQuestion ITriviaQuestion = new MockTriviaQ(MOCK_STATEMENT,
                 MOCK_STATEMENT,
                 MOCK_STATEMENT,
                 MOCK_STATEMENT);
         final String questionType = theQueryQAInstance.getMyQuestionType();
 
-        triviaQuestion = switch (questionType) {
+        ITriviaQuestion = switch (questionType) {
             case QUESTION_TYPE_1 -> new TriviaQMultipleChoice(questionType,
                     theQueryQAInstance.getMyQuestion(),
                     theQueryQAInstance.getQuestionChoices(),
@@ -37,9 +37,9 @@ public final class TriviaQuestionFactory {
                     theQueryQAInstance.getMyQuestion(),
                     theQueryQAInstance.getQuestionChoices(),
                     theQueryQAInstance.getMyAnswer());
-            default -> triviaQuestion;
+            default -> ITriviaQuestion;
         };
 
-        return triviaQuestion;
+        return ITriviaQuestion;
     }
 }

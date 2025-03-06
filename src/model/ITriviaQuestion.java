@@ -7,9 +7,17 @@ package model;
  *
  * @author Dylon Bernal
  */
-public interface TriviaQuestion {
+public interface ITriviaQuestion {
+
+    /** Gets the type of trivia question. */
     String getQuestionType();
+
+    /** Gets the question of the trivia question itself. */
     String getQuestion();
+
+    /** Gets the answer to the trivia question. */
     String getAnswer();
+
+    /** Gets the choices involved, if any, of the trivia question. */
     String getQuestionAnswerChoices();
 }

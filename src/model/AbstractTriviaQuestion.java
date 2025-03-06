@@ -7,7 +7,7 @@ package model;
  * @author Dylon Bernal
  * @version 0.1
  */
-public abstract class AbstractTriviaQuestion implements TriviaQuestion {
+public abstract class AbstractTriviaQuestion implements ITriviaQuestion {
     private final String myQuestionType;
     private final String myQuestion;
     private final String myQuestionAnswerChoices;

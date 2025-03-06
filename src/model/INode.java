@@ -67,5 +67,5 @@ public interface INode extends Serializable {
      *
      * @return the trivia question for this node.
      */
-    TriviaQuestion getTriviaQuestion();
+    ITriviaQuestion getTriviaQuestion();
 }

@@ -33,5 +33,5 @@ public interface IMaze extends PropertyChangeController, Serializable {
     void processTriviaAnswer(String userAnswer);
 
     /** Gets the current nodes trivia question. */
-    TriviaQuestion getCurrentTriviaQuestion();
+    ITriviaQuestion getCurrentTriviaQuestion();
 }
