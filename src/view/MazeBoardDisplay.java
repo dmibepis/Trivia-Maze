@@ -74,10 +74,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private void drawNodes(Graphics2D the2D) {
         int[] exitNode = mySingleton.getExit();
-        int[] curPos = null;
-        if (mySingleton.getCurrentRoom() != null ) {
-            curPos = mySingleton.getCurrentRoom();
-        }
+        int[] curPos = mySingleton.getCurrentRoom();
         for (int i = 1; i < mySlots; i += 2) {
             for (int j = 1; j < mySlots; j += 2) {
                 //use the calculations from these when adjusting nodes since it was calculated by Y offset.
@@ -131,6 +128,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                             mySpacingX * j + mySpacingX/2, mySpacingY * i,
                             mySpacingX * (within[0] * 2 + 1)+ mySpacingX/2, mySpacingY * (within[1] * 2 + 1));
                     theLinkage.setColor(Color.BLUE);
+                    if (mySingleton.linkExists(new int[]{j/2, i/2}, new int[]{within[0], within[1]})) {
+                        theLinkage.setColor(Color.GREEN);
+                    }
                     theLinkage.fill(line);
                     theLinkage.draw(line);
 
@@ -199,6 +199,11 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 myDisCons.add((int[]) propertyChangeEvent.getNewValue());
                 repaint();
                 break;
+            case LOSEWIN:
+                //replace this once we get a more robust way of telling the user they lost
+                if ((boolean) propertyChangeEvent.getNewValue()) {
+                    System.exit(0);
+                }
         }
     }
 

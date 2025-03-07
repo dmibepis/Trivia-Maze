@@ -8,10 +8,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serial;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class Maze implements IMaze {
 
@@ -131,6 +128,9 @@ public class Maze implements IMaze {
     @Override
     public int[] getCurrentRoom() {return currentTriviaRoom;}
 
+    @Override
+    public boolean linkExists(int[] theNode1, int[] theNode2) { return linkageCheck(theNode1, theNode2); }
+
     // Logic to only move player if the question is already answered or if the user
     // answers the question correctly.
     @Override
@@ -171,6 +171,9 @@ public class Maze implements IMaze {
     }
 
     private void movePlayer(int[] position) {
+        if (!validMoveRequest(position)) {
+            return;
+        }
         myMazeBoard[position[0]][position[1]] =
                 myMazeBoard[position[0]][position[1]].traversed();
         myTraversed.add(position);
@@ -194,7 +197,7 @@ public class Maze implements IMaze {
         if (popStack) {
             movePlayer(currentTriviaRoom);
         } else {
-            lockRoom(currentTriviaRoom);
+            lockPath(currentTriviaRoom);
         }
     }
 
@@ -203,7 +206,7 @@ public class Maze implements IMaze {
     }
 
 
-    private void lockRoom(int[] position) {
+    private void lockPath(int[] position) {
         connectionBreaker(myMazeBoard[position[0]][position[1]]);
         //myMazeBoard[position[0]][position[1]].setLocked(true);
         myPCS.firePropertyChange("LOCK_ROOM", null, position);
@@ -272,12 +275,14 @@ public class Maze implements IMaze {
         if (xOrY == 1) {
             theBoard[myMazeDimension-1][leftToRight] = theBoard[myMazeDimension-1][leftToRight].designateExit();
             theBoard[0][otherWay] = theBoard[0][otherWay].traversed();
+            currentTriviaRoom = new int[]{0, otherWay};
             myTraversed.add(theBoard[0][otherWay].curPos());
             myPCS.firePropertyChange(SELECT_NODE, null, theBoard[0][otherWay].curPos());
             myExit = new int[]{myMazeDimension-1, leftToRight};
         } else {
             theBoard[leftToRight][myMazeDimension-1] = theBoard[leftToRight][myMazeDimension-1].designateExit();
             theBoard[otherWay][0] = theBoard[otherWay][0].traversed();
+            currentTriviaRoom = new int[]{otherWay, 0};
             myTraversed.add(theBoard[otherWay][0].curPos());
             myPCS.firePropertyChange(SELECT_NODE, null, theBoard[otherWay][0].curPos());
             myExit = new int[]{leftToRight, myMazeDimension-1};
@@ -400,26 +405,37 @@ public class Maze implements IMaze {
     }
 
     private boolean validMoveRequest(int[] theDestination){
-        boolean traversable = false;
         List<int[]> connectedNodes = myMazeBoard[theDestination[0]][theDestination[1]].introLinks();
 
-        for (int[] within : connectedNodes) {
-            if (myMazeBoard[within[0]][within[1]].hasTraversed()
-                    || myMazeBoard[theDestination[0]][theDestination[1]].hasTraversed()) {
-                traversable = true;
-            }
+        boolean hold = connectedNodes.stream().anyMatch(a -> myMazeBoard[a[0]][a[1]].hasTraversed());
+
+        if (myMazeBoard[theDestination[0]][theDestination[1]].hasTraversed()) hold = true;
+
+        return hold;
+    }
+
+    private boolean linkageCheck(int[] theNode1, int[] theNode2) {
+        boolean hold = false;
+        if (myMazeBoard[theNode1[0]][theNode1[1]].hasTraversed() &&
+                myMazeBoard[theNode2[0]][theNode2[1]].hasTraversed()) {
+            hold = true;
         }
 
-        return traversable;
+        return hold;
     }
 
     private void connectionBreaker(Node theAttemptedNode) {
-        List<int[]> nodeLinks = myMazeBoard
-                [theAttemptedNode.curPos()[0]][theAttemptedNode.curPos()[1]].introLinks();
-        List<int[]> connections = new ArrayList<>();
-        int placesToBe = 0;
+        if (!validMoveRequest(theAttemptedNode.curPos())) {
+            return;
+        }
+
         int x = theAttemptedNode.curPos()[0];
         int y = theAttemptedNode.curPos()[1];
+
+        List<int[]> nodeLinks = myMazeBoard[x][y].introLinks();
+        List<int[]> connections = new ArrayList<>();
+
+        int placesToBe = 0;
 
         //I don't reuse validMoveRequest because this checks for nodes connected to; not nodes possible.
         for (int[] within : nodeLinks) {
@@ -428,37 +444,36 @@ public class Maze implements IMaze {
                 connections.add(within);
             }
         }
+        int tempX;
+        int tempY;
+        int[] hold;
         if (placesToBe > 1) {
-            int[] hold;
             if (connections.stream().anyMatch(a -> Arrays.equals(a, currentTriviaRoom))) {
-                myMazeBoard[x][y] = myMazeBoard[x][y].lessLink(currentTriviaRoom);
-                myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]] =
-                        myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]].lessLink(theAttemptedNode.curPos());
-                hold = new int[]{x, y, currentTriviaRoom[0], currentTriviaRoom[1]};
-                myDisconnected.add(hold);
+                tempX = currentTriviaRoom[0];
+                tempY = currentTriviaRoom[1];
             } else {
-                Random ran = new Random();
-                int findOut = ran.nextInt(connections.size());
-                int tempX = connections.get(findOut)[0];
-                int tempY = connections.get(findOut)[1];
-                myMazeBoard[x][y] = myMazeBoard[x][y].lessLink(connections.getFirst());
-                myMazeBoard[tempX][tempY] = myMazeBoard[tempX][tempY].lessLink(theAttemptedNode.curPos());
-                hold = new int[]{x, y, tempX, tempY};
-                myDisconnected.add(hold);
+                int findOut = new Random().nextInt(connections.size());
+                tempX = connections.get(findOut)[0];
+                tempY = connections.get(findOut)[1];
             }
-            myPCS.firePropertyChange(CUT_CONNECTION, true, hold);
         } else if (placesToBe == 1) {
-            int tempX = connections.getFirst()[0];
-            int tempY = connections.getFirst()[1];
-            myMazeBoard[x][y] = myMazeBoard[x][y].lessLink(connections.getFirst());
-            myMazeBoard[tempX][tempY] = myMazeBoard[tempX][tempY].lessLink(theAttemptedNode.curPos());
-            int[] hold = new int[]{x, y, tempX, tempY};
-            myDisconnected.add(hold);
-            myPCS.firePropertyChange(CUT_CONNECTION, false, hold);
+            tempX = connections.getFirst()[0];
+            tempY = connections.getFirst()[1];
         } else {
-            //HOW HOW HOW
-            myPCS.firePropertyChange(CUT_CONNECTION, true, connections);
+            //When equals zero
+            //TODO: SOMETHING ELSE
+            myPCS.firePropertyChange(CUT_CONNECTION, true, new int[]{0,0,0,0});
+            return;
         }
+
+        myMazeBoard[x][y] = myMazeBoard[x][y].lessLink(new int[]{tempX, tempY});
+        myMazeBoard[tempX][tempY] = myMazeBoard[tempX][tempY].lessLink(theAttemptedNode.curPos());
+
+        hold = new int[]{x, y, tempX, tempY};
+        myDisconnected.add(hold);
+        myPCS.firePropertyChange(CUT_CONNECTION, placesToBe > 1, hold);
+
+        didYouLoseOrWin();
     }
 
     private void fillTriviaQuestionListRandomly() {
@@ -467,6 +482,44 @@ public class Maze implements IMaze {
                     .createRandomTriviaQuestion(myQueryQA));
             myQueryQA.queryRandomQuestion();
         }
+    }
+
+    private void didYouLoseOrWin() {
+        if (myMazeBoard[myExit[0]][myExit[1]].hasTraversed()) {
+            myPCS.firePropertyChange(LOSEWIN, null, false);
+            return;
+        }
+
+        HashSet<String> floodFill = new HashSet<>();
+        List<int[]> checkMe = myMazeBoard[myExit[0]][myExit[1]].introLinks();
+        int totalNodes = myMazeDimension*myMazeDimension;
+        boolean flag = true;
+
+        while (totalNodes != 0 && flag) {
+            List<int[]> placeholder = new ArrayList<>();
+            totalNodes--;
+
+            List<String> conversion = checkMe.stream().map(Arrays::toString).toList();
+
+            floodFill.addAll(conversion);
+
+            for (int[] within : checkMe) {
+                placeholder.addAll(myMazeBoard[within[0]][within[1]].introLinks()
+                        .stream()
+                        .filter(a -> !floodFill.contains(Arrays.toString(a))
+                        && placeholder.stream().noneMatch(b -> Arrays.equals(a,b))).toList());
+            }
+
+            for (int[] op : placeholder) {
+                if (myMazeBoard[op[0]][op[1]].hasTraversed()) {
+                    flag = false;
+                }
+            }
+
+            checkMe = placeholder;
+        }
+
+        myPCS.firePropertyChange(LOSEWIN, null, totalNodes == 0);
     }
 
     @Override
