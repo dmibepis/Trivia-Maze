@@ -10,10 +10,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serial;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class Maze implements IMaze {
 
@@ -26,6 +23,8 @@ public class Maze implements IMaze {
     /** Default dimension if no dimension is called */
     private static final int DEFAULT_DIMENSION = 5;
 
+    private final Queue<ITriviaQuestion> myITriviaQuestionList = new LinkedList<>();
+
     /** The instance of maze to be used as a singleton */
     private static IMaze USABLE_MAZE = new Maze();
 
@@ -37,8 +36,6 @@ public class Maze implements IMaze {
 
     /** Calls on the query model */
     private final QueryQA myQueryQA;
-
-    private final List<ITriviaQuestion> myITriviaQuestionList = new ArrayList<>();
 
     /** Gives the exit to the maze via array */
     private int[] myExit;
@@ -237,9 +234,6 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(TIMER_ADVANCED, null , myTimerInMS);
     }
 
-
-    // TODO Nodes inserted to board may contain duplicate
-    //  trivia questions, fix later (probably use a hashset).
     private Node[][] boardCreation() {
         Node[][] board = new Node[myMazeDimension][myMazeDimension];
         //puts the nodes on the board
@@ -249,13 +243,30 @@ public class Maze implements IMaze {
                         false, new ArrayList<>(),
                         false,
                         0,
-                        myITriviaQuestionList.get(new Random().nextInt(myITriviaQuestionList.size())));
+                        myITriviaQuestionList.remove());
             }
         }
 
         boardEntraceNExit(board);
 
         boardConnecting(board);
+
+        // delete later.
+        /*for (int i = 0; i < myMazeDimension ; i++) {
+            for (int j = 0; j < myMazeDimension ; j++) {
+                LoggerManager.showInfo("entry in matrix: " + Arrays.toString(board[i][j].curPos()));
+                for (final int[] nodeLinks : board[i][j].introLinks()) {
+                    LoggerManager.showInfo(Arrays.toString(nodeLinks));
+                }
+                LoggerManager.showInfo("\n");
+            }
+        }*/
+        for (int i = 0; i < myMazeDimension; i++) {
+            for (int j = 0; j < myMazeDimension; j++) {
+                LoggerManager.showInfo(board[i][j].getTriviaQuestion());
+            }
+        }
+        // delete later.
 
         return board;
     }
@@ -298,6 +309,13 @@ public class Maze implements IMaze {
                 int readThrough = 0;
                 int center = 0;
                 final List<int[]> nodeValidity = findBoundOut(theBoard[i][j]);
+
+                // delete later.
+                /*for (int[] validCoordinates : nodeValidity) {
+                    LoggerManager.showInfo(Arrays.toString(validCoordinates));
+                }
+                LoggerManager.showInfo("\n");*/
+                // delete later.
 
                 Random findLink = new Random();
 

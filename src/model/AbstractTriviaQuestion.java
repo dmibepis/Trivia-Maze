@@ -44,7 +44,6 @@ public abstract class AbstractTriviaQuestion implements ITriviaQuestion {
         return myAnswer;
     }
 
-    @Override
     public String toString() {
         return new StringBuilder("Question Type:").append('\n').append(myQuestionType)
                 .append('\n')

@@ -9,37 +9,36 @@ package model;
  */
 public final class TriviaQuestionFactory {
 
-    private static final String QUESTION_TYPE_1 = "Multiple Choice";
-
-    private static final String QUESTION_TYPE_2 = "True/False";
-
-    private static final String QUESTION_TYPE_3 = "Short Answer";
-
-    private static final String MOCK_STATEMENT = "THIS IS A MOCK";
-
+    /**
+     *  Creates a random trivia question.
+     *
+     * @param theQueryQAInstance the reference to a QueryQA instance.
+     * @return a random trivia question type.
+     */
     public static ITriviaQuestion createRandomTriviaQuestion(final QueryQA theQueryQAInstance) {
-        ITriviaQuestion ITriviaQuestion = new MockTriviaQ(MOCK_STATEMENT,
-                MOCK_STATEMENT,
-                MOCK_STATEMENT,
-                MOCK_STATEMENT);
-        final String questionType = theQueryQAInstance.getMyQuestionType();
+        ITriviaQuestion triviaQuestion = new MockTriviaQ(TQTypes.MOCK.getQuestionType(),
+                TQTypes.MOCK.getQuestionType(),
+                TQTypes.MOCK.getQuestionType(),
+                TQTypes.MOCK.getQuestionType());
+        final String questionType = theQueryQAInstance.getQuestionType();
 
-        ITriviaQuestion = switch (questionType) {
-            case QUESTION_TYPE_1 -> new TriviaQMultipleChoice(questionType,
-                    theQueryQAInstance.getMyQuestion(),
+        if (questionType.equals(TQTypes.MULTIPLE_CHOICE.getQuestionType())) {
+            triviaQuestion = new TriviaQMultipleChoice(questionType,
+                    theQueryQAInstance.getQuestion(),
                     theQueryQAInstance.getQuestionChoices(),
-                    theQueryQAInstance.getMyAnswer());
-            case QUESTION_TYPE_2 -> new TriviaQTrueFalse(questionType,
-                    theQueryQAInstance.getMyQuestion(),
+                    theQueryQAInstance.getAnswer());
+        } else if (questionType.equals(TQTypes.TRUE_FALSE.getQuestionType())) {
+            triviaQuestion = new TriviaQTrueFalse(questionType,
+                    theQueryQAInstance.getQuestion(),
                     theQueryQAInstance.getQuestionChoices(),
-                    theQueryQAInstance.getMyAnswer());
-            case QUESTION_TYPE_3 -> new TriviaQShortAnswer(questionType,
-                    theQueryQAInstance.getMyQuestion(),
+                    theQueryQAInstance.getAnswer());
+        } else if (questionType.equals(TQTypes.SHORT_ANSWER.getQuestionType())) {
+            triviaQuestion = new TriviaQShortAnswer(questionType,
+                    theQueryQAInstance.getQuestion(),
                     theQueryQAInstance.getQuestionChoices(),
-                    theQueryQAInstance.getMyAnswer());
-            default -> ITriviaQuestion;
-        };
+                    theQueryQAInstance.getAnswer());
+        }
 
-        return ITriviaQuestion;
+        return triviaQuestion;
     }
 }

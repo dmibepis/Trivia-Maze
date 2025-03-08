@@ -146,11 +146,11 @@ public class QueryQA implements Serializable {
      *  the actual answer without the "Answer: "
      *  included with the String.
      *
-     * @param theDBAnswer the answer from the database
+     * @param theDataBaseAnswer the answer from the database
      * @return the actual answer.
      */
-    private String getActualAnswer(final String theDBAnswer) {
-        return theDBAnswer.substring(theDBAnswer.indexOf(':') + 1).trim();
+    private String getActualAnswer(final String theDataBaseAnswer) {
+        return theDataBaseAnswer.substring(theDataBaseAnswer.indexOf(':') + 1).trim();
     }
 
     /**
@@ -158,7 +158,7 @@ public class QueryQA implements Serializable {
      *
      * @return the trivia questions type.
      */
-    public String getMyQuestionType() {
+    public String getQuestionType() {
         return myQuestionType;
     }
 
@@ -167,7 +167,7 @@ public class QueryQA implements Serializable {
      *
      * @return the trivia question.
      */
-    public String getMyQuestion() {
+    public String getQuestion() {
         return myQuestion;
     }
 
@@ -185,7 +185,7 @@ public class QueryQA implements Serializable {
      *
      * @return the trivia questions answer.
      */
-    public String getMyAnswer() {
+    public String getAnswer() {
         return myAnswer;
     }
 
