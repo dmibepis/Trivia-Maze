@@ -1,7 +1,5 @@
 package model;
 
-import Logging.LoggerManager;
-
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.FileInputStream;
@@ -23,8 +21,6 @@ public class Maze implements IMaze {
     /** Default dimension if no dimension is called */
     private static final int DEFAULT_DIMENSION = 5;
 
-    private final Queue<ITriviaQuestion> myITriviaQuestionList = new LinkedList<>();
-
     /** The instance of maze to be used as a singleton */
     private static final IMaze USABLE_MAZE = new Maze();
 
@@ -36,6 +32,9 @@ public class Maze implements IMaze {
 
     /** Calls on the query model */
     private final QueryQA myQueryQA;
+
+    /** Holds the trivia questions. */
+    private final Queue<ITriviaQuestion> myITriviaQuestionList = new LinkedList<>();
 
     /** Gives the exit to the maze via array */
     private int[] myExit;
@@ -115,7 +114,7 @@ public class Maze implements IMaze {
     public Node[][] getBoard() {return myMazeBoard;}
 
     @Override
-    public List<ITriviaQuestion> getQuestions() {return myITriviaQuestionList;}
+    public Queue<ITriviaQuestion> getQuestions() {return myITriviaQuestionList;}
 
     @Override
     public ArrayList<int[]> getTrav() {
@@ -236,23 +235,6 @@ public class Maze implements IMaze {
 
         boardConnecting(board);
 
-        // delete later.
-        /*for (int i = 0; i < myMazeDimension ; i++) {
-            for (int j = 0; j < myMazeDimension ; j++) {
-                LoggerManager.showInfo("entry in matrix: " + Arrays.toString(board[i][j].curPos()));
-                for (final int[] nodeLinks : board[i][j].introLinks()) {
-                    LoggerManager.showInfo(Arrays.toString(nodeLinks));
-                }
-                LoggerManager.showInfo("\n");
-            }
-        }*/
-        for (int i = 0; i < myMazeDimension; i++) {
-            for (int j = 0; j < myMazeDimension; j++) {
-                LoggerManager.showInfo(board[i][j].getTriviaQuestion());
-            }
-        }
-        // delete later.
-
         return board;
     }
 
@@ -296,13 +278,6 @@ public class Maze implements IMaze {
                 int readThrough = 0;
                 int center = 0;
                 final List<int[]> nodeValidity = findBoundOut(theBoard[i][j]);
-
-                // delete later.
-                /*for (int[] validCoordinates : nodeValidity) {
-                    LoggerManager.showInfo(Arrays.toString(validCoordinates));
-                }
-                LoggerManager.showInfo("\n");*/
-                // delete later.
 
                 Random findLink = new Random();
 

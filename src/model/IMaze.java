@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 
 public interface IMaze extends PropertyChangeController, Serializable {
 
@@ -21,7 +22,7 @@ public interface IMaze extends PropertyChangeController, Serializable {
 
     Node[][] getBoard();
 
-    List<ITriviaQuestion> getQuestions();
+    Queue<ITriviaQuestion> getQuestions();
 
     ArrayList<int[]> getTrav();
 
