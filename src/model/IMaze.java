@@ -17,9 +17,20 @@ public interface IMaze extends PropertyChangeController, Serializable {
 
     int[] getExit();
 
+    long getTime();
+
+    Node[][] getBoard();
+
+    List<ITriviaQuestion> getQuestions();
+
     ArrayList<int[]> getTrav();
 
     int getDimension();
+
+    int[] getCurrentRoom();
+
+    boolean linkExists(int[] theNode1, int[] theNode2);
+
     void moveToNode(int[] theDestination);
 
     void accessableNode(int[] theDestination);

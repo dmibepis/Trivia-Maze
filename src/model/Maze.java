@@ -26,7 +26,7 @@ public class Maze implements IMaze {
     private final Queue<ITriviaQuestion> myITriviaQuestionList = new LinkedList<>();
 
     /** The instance of maze to be used as a singleton */
-    private static IMaze USABLE_MAZE = new Maze();
+    private static final IMaze USABLE_MAZE = new Maze();
 
     /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
@@ -46,7 +46,14 @@ public class Maze implements IMaze {
     /** The board with all the nodes attached */
     private final Node[][] myMazeBoard;
 
+    /** The current nodes correctly solved, saves computation time */
     private final List<int[]> myTraversed;
+
+    /**
+     * The connections that were cut off, kept in case a later implementation.
+     * Note that slots 0 and 1 are node failed and 2 and 3 are node from.
+     */
+    private final List<int[]> myDisconnected;
 
     /** Holds the elapsed time for this maze. */
     private long myTimerInMS;
@@ -58,6 +65,7 @@ public class Maze implements IMaze {
     public Maze(int theDimensions) {
         myQueryQA = QueryQA.getInstance();
         myTraversed = new ArrayList<>();
+        myDisconnected = new ArrayList<>();
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         fillTriviaQuestionListRandomly();
@@ -66,49 +74,6 @@ public class Maze implements IMaze {
 
     public static IMaze getInstance() {
         return USABLE_MAZE;
-    }
-
-    private static void serializeInstance(String theFileName) {
-        try {
-            FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
-            ObjectOutputStream toSave = new ObjectOutputStream(file);
-
-            toSave.writeObject(getInstance());
-
-            for (int[] within : getInstance().getTrav()) {
-                System.out.println("SAVED TRAVERSALS: " + Arrays.toString(within));
-            }
-
-            toSave.close();
-            file.close();
-        } catch (IOException iOE) {
-            iOE.printStackTrace();
-        }
-    }
-
-    private static IMaze deSerializeInstance(String theFileName) throws IOException, ClassNotFoundException {
-        IMaze placeHolder = null;
-        try {
-            FileInputStream file = new FileInputStream(theFileName + ".txt");
-            ObjectInputStream toLoad = new ObjectInputStream(file);
-
-            placeHolder = (IMaze) toLoad.readObject();
-
-            for (int[] within : placeHolder.getTrav()) {
-                System.out.println("LOADED TRAVERSALS: " + Arrays.toString(within));
-            }
-
-            toLoad.close();
-            file.close();
-
-        } catch (IOException iOE) {
-            System.out.println("IOException is caught serial");
-            iOE.printStackTrace();
-        } catch (ClassNotFoundException e) {
-            System.out.println("ClassNotFoundException is caught serial");
-        }
-
-        return placeHolder;
     }
 
     @Override
@@ -123,6 +88,8 @@ public class Maze implements IMaze {
                 myMazeBoard[hold[0]][hold[1]] = input.restarting();
             }
         }
+
+        currentTriviaRoom = null;
 
         boardEntraceNExit(myMazeBoard);
 
@@ -142,6 +109,15 @@ public class Maze implements IMaze {
     }
 
     @Override
+    public long getTime() {return myTimerInMS;}
+
+    @Override
+    public Node[][] getBoard() {return myMazeBoard;}
+
+    @Override
+    public List<ITriviaQuestion> getQuestions() {return myITriviaQuestionList;}
+
+    @Override
     public ArrayList<int[]> getTrav() {
         return (ArrayList<int[]>) myTraversed;
     }
@@ -150,6 +126,12 @@ public class Maze implements IMaze {
     public int getDimension() {
         return myMazeDimension;
     }
+
+    @Override
+    public int[] getCurrentRoom() {return currentTriviaRoom;}
+
+    @Override
+    public boolean linkExists(int[] theNode1, int[] theNode2) { return linkageCheck(theNode1, theNode2); }
 
     // Logic to only move player if the question is already answered or if the user
     // answers the question correctly.
@@ -168,16 +150,14 @@ public class Maze implements IMaze {
     }
 
     @Override
-    public void saveGame(String theName) throws IOException, ClassNotFoundException {
+    public void saveGame(String theName) {
         serializeInstance(theName);
-        System.out.println("SAVE GAME " + this);
     }
 
     @Override
-    public void loadGame(String theName) throws IOException, ClassNotFoundException {
+    public void loadGame(String theName) {
         deSerializeInstance(theName);
-        System.out.println("LOAD GAME " + this);
-        myPCS.firePropertyChange(LOAD_GAME, myTraversed, USABLE_MAZE);
+        myPCS.firePropertyChange(LOAD_GAME, myTraversed, myDisconnected);
     }
 
 
@@ -193,8 +173,12 @@ public class Maze implements IMaze {
     }
 
     private void movePlayer(int[] position) {
+        if (!validMoveRequest(position)) {
+            return;
+        }
         myMazeBoard[position[0]][position[1]] =
                 myMazeBoard[position[0]][position[1]].traversed();
+        myTraversed.add(position);
         myPCS.firePropertyChange(SELECT_NODE, null, position);
     }
 
@@ -207,7 +191,7 @@ public class Maze implements IMaze {
         if (correct) {
             movePlayer(currentTriviaRoom);
         } else {
-            lockRoom(currentTriviaRoom);
+            lockPath(currentTriviaRoom);
         }
     }
 
@@ -216,7 +200,8 @@ public class Maze implements IMaze {
         return myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]].getTriviaQuestion();
     }
 
-    private void lockRoom(int[] position) {
+    private void lockPath(int[] position) {
+        connectionBreaker(myMazeBoard[position[0]][position[1]]);
         //myMazeBoard[position[0]][position[1]].setLocked(true);
         myPCS.firePropertyChange("LOCK_ROOM", null, position);
     }
@@ -288,12 +273,14 @@ public class Maze implements IMaze {
         if (xOrY == 1) {
             theBoard[myMazeDimension-1][leftToRight] = theBoard[myMazeDimension-1][leftToRight].designateExit();
             theBoard[0][otherWay] = theBoard[0][otherWay].traversed();
+            currentTriviaRoom = new int[]{0, otherWay};
             myTraversed.add(theBoard[0][otherWay].curPos());
             myPCS.firePropertyChange(SELECT_NODE, null, theBoard[0][otherWay].curPos());
             myExit = new int[]{myMazeDimension-1, leftToRight};
         } else {
             theBoard[leftToRight][myMazeDimension-1] = theBoard[leftToRight][myMazeDimension-1].designateExit();
             theBoard[otherWay][0] = theBoard[otherWay][0].traversed();
+            currentTriviaRoom = new int[]{otherWay, 0};
             myTraversed.add(theBoard[otherWay][0].curPos());
             myPCS.firePropertyChange(SELECT_NODE, null, theBoard[otherWay][0].curPos());
             myExit = new int[]{leftToRight, myMazeDimension-1};
@@ -336,6 +323,68 @@ public class Maze implements IMaze {
         }
     }
 
+    private void serializeInstance(String theFileName) {
+        try {
+            FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
+            ObjectOutputStream toSave = new ObjectOutputStream(file);
+
+            toSave.writeObject(getInstance());
+
+            for (int[] within : getInstance().getTrav()) {
+                System.out.println("SAVED TRAVERSALS: " + Arrays.toString(within));
+            }
+
+            toSave.close();
+            file.close();
+        } catch (IOException iOE) {
+            System.out.println("IOException is caught serial");
+        }
+    }
+
+    private void deSerializeInstance(String theFileName) {
+        IMaze placeHolder = null;
+        try {
+            FileInputStream file = new FileInputStream(theFileName + ".txt");
+            ObjectInputStream toLoad = new ObjectInputStream(file);
+
+            placeHolder = (IMaze) toLoad.readObject();
+
+            for (int[] within : placeHolder.getTrav()) {
+                System.out.println("LOADED TRAVERSALS: " + Arrays.toString(within));
+            }
+
+            manualLoading(placeHolder);
+
+            toLoad.close();
+            file.close();
+
+        } catch (IOException iOE) {
+            System.out.println("IOException is caught deserial");
+        } catch (ClassNotFoundException e) {
+            System.out.println("ClassNotFoundException is caught deserial");
+        }
+
+    }
+
+    private void manualLoading(IMaze theLoading) {
+        myITriviaQuestionList.clear();
+        myITriviaQuestionList.addAll(theLoading.getQuestions());
+
+        myTraversed.clear();
+        myTraversed.addAll(theLoading.getTrav());
+
+        myExit = theLoading.getExit();
+
+        myTimerInMS = theLoading.getTime();
+
+        for (int i = 0; i < myMazeDimension ; i++) {
+            for (int j = 0; j < myMazeDimension ; j++) {
+                System.out.println(i + " " + j);
+                myMazeBoard[i][j] = myMazeBoard[i][j].inserting(theLoading.getBoard()[i][j]);
+            }
+        }
+    }
+
     private List<int[]> findBoundOut(Node theSpacial) {
         //valid directions in terms of what around the node isn't out of bounds.
         List<int[]> validDirections = new ArrayList<>();
@@ -354,17 +403,75 @@ public class Maze implements IMaze {
     }
 
     private boolean validMoveRequest(int[] theDestination){
-        boolean traversable = false;
         List<int[]> connectedNodes = myMazeBoard[theDestination[0]][theDestination[1]].introLinks();
 
-        for (int[] within : connectedNodes) {
-            if (myMazeBoard[within[0]][within[1]].hasTraversed()
-                    || myMazeBoard[theDestination[0]][theDestination[1]].hasTraversed()) {
-                traversable = true;
-            }
+        boolean hold = connectedNodes.stream().anyMatch(a -> myMazeBoard[a[0]][a[1]].hasTraversed());
+
+        if (myMazeBoard[theDestination[0]][theDestination[1]].hasTraversed()) hold = true;
+
+        return hold;
+    }
+
+    private boolean linkageCheck(int[] theNode1, int[] theNode2) {
+        boolean hold = false;
+        if (myMazeBoard[theNode1[0]][theNode1[1]].hasTraversed() &&
+                myMazeBoard[theNode2[0]][theNode2[1]].hasTraversed()) {
+            hold = true;
         }
 
-        return traversable;
+        return hold;
+    }
+
+    private void connectionBreaker(Node theAttemptedNode) {
+        if (!validMoveRequest(theAttemptedNode.curPos())) {
+            return;
+        }
+
+        int x = theAttemptedNode.curPos()[0];
+        int y = theAttemptedNode.curPos()[1];
+
+        List<int[]> nodeLinks = myMazeBoard[x][y].introLinks();
+        List<int[]> connections = new ArrayList<>();
+
+        int placesToBe = 0;
+
+        //I don't reuse validMoveRequest because this checks for nodes connected to; not nodes possible.
+        for (int[] within : nodeLinks) {
+            if (myMazeBoard[within[0]][within[1]].hasTraversed()) {
+                placesToBe++;
+                connections.add(within);
+            }
+        }
+        int tempX;
+        int tempY;
+        int[] hold;
+        if (placesToBe > 1) {
+            if (connections.stream().anyMatch(a -> Arrays.equals(a, currentTriviaRoom))) {
+                tempX = currentTriviaRoom[0];
+                tempY = currentTriviaRoom[1];
+            } else {
+                int findOut = new Random().nextInt(connections.size());
+                tempX = connections.get(findOut)[0];
+                tempY = connections.get(findOut)[1];
+            }
+        } else if (placesToBe == 1) {
+            tempX = connections.getFirst()[0];
+            tempY = connections.getFirst()[1];
+        } else {
+            //When equals zero
+            //TODO: SOMETHING ELSE
+            myPCS.firePropertyChange(CUT_CONNECTION, true, new int[]{0,0,0,0});
+            return;
+        }
+
+        myMazeBoard[x][y] = myMazeBoard[x][y].lessLink(new int[]{tempX, tempY});
+        myMazeBoard[tempX][tempY] = myMazeBoard[tempX][tempY].lessLink(theAttemptedNode.curPos());
+
+        hold = new int[]{x, y, tempX, tempY};
+        myDisconnected.add(hold);
+        myPCS.firePropertyChange(CUT_CONNECTION, placesToBe > 1, hold);
+
+        didYouLoseOrWin();
     }
 
     private void fillTriviaQuestionListRandomly() {
@@ -373,6 +480,44 @@ public class Maze implements IMaze {
                     .createRandomTriviaQuestion(myQueryQA));
             myQueryQA.queryRandomQuestion();
         }
+    }
+
+    private void didYouLoseOrWin() {
+        if (myMazeBoard[myExit[0]][myExit[1]].hasTraversed()) {
+            myPCS.firePropertyChange(LOSEWIN, null, false);
+            return;
+        }
+
+        HashSet<String> floodFill = new HashSet<>();
+        List<int[]> checkMe = myMazeBoard[myExit[0]][myExit[1]].introLinks();
+        int totalNodes = myMazeDimension*myMazeDimension;
+        boolean flag = true;
+
+        while (totalNodes != 0 && flag) {
+            List<int[]> placeholder = new ArrayList<>();
+            totalNodes--;
+
+            List<String> conversion = checkMe.stream().map(Arrays::toString).toList();
+
+            floodFill.addAll(conversion);
+
+            for (int[] within : checkMe) {
+                placeholder.addAll(myMazeBoard[within[0]][within[1]].introLinks()
+                        .stream()
+                        .filter(a -> !floodFill.contains(Arrays.toString(a))
+                        && placeholder.stream().noneMatch(b -> Arrays.equals(a,b))).toList());
+            }
+
+            for (int[] op : placeholder) {
+                if (myMazeBoard[op[0]][op[1]].hasTraversed()) {
+                    flag = false;
+                }
+            }
+
+            checkMe = placeholder;
+        }
+
+        myPCS.firePropertyChange(LOSEWIN, null, totalNodes == 0);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class Node implements INode {
@@ -49,6 +50,14 @@ public class Node implements INode {
     }
 
     @Override
+    public Node lessLink(int[] theCoords) {
+        List<int[]> copy = new ArrayList<>(myLinks);
+        copy.removeIf(link -> Arrays.equals(link, theCoords));
+
+        return new Node(myCoordinates, myExit, copy, myTraversed, myAttempts, myITriviaQuestion);
+    }
+
+    @Override
     public List<int[]> introLinks(){
         return myLinks;
     }
@@ -77,4 +86,7 @@ public class Node implements INode {
     public Node restarting() {
         return new Node(myCoordinates, false, new ArrayList<>(), false, 0, myITriviaQuestion);
     }
+
+    @Override
+    public Node inserting(Node theInsertion) { return theInsertion;}
 }
