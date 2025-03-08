@@ -1,6 +1,5 @@
 package model;
 
-import java.beans.PropertyChangeEvent;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -22,7 +21,7 @@ public interface IMaze extends PropertyChangeController, Serializable {
 
     Node[][] getBoard();
 
-    List<TriviaQuestion> getQuestions();
+    List<ITriviaQuestion> getQuestions();
 
     ArrayList<int[]> getTrav();
 
@@ -41,5 +40,9 @@ public interface IMaze extends PropertyChangeController, Serializable {
      */
     void advanceTime();
 
+    /** processes the answer given by player from the view. */
     void processTriviaAnswer(String userAnswer);
+
+    /** Gets the current nodes trivia question. */
+    ITriviaQuestion getCurrentTriviaQuestion();
 }

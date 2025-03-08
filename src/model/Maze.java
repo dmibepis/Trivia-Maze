@@ -1,5 +1,7 @@
 package model;
 
+import Logging.LoggerManager;
+
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.FileInputStream;
@@ -33,7 +35,7 @@ public class Maze implements IMaze {
     /** Calls on the query model */
     private final QueryQA myQueryQA;
 
-    private final List<TriviaQuestion> myTriviaQuestionList = new ArrayList<>();
+    private final List<ITriviaQuestion> myITriviaQuestionList = new ArrayList<>();
 
     /** Gives the exit to the maze via array */
     private int[] myExit;
@@ -113,7 +115,7 @@ public class Maze implements IMaze {
     public Node[][] getBoard() {return myMazeBoard;}
 
     @Override
-    public List<TriviaQuestion> getQuestions() {return myTriviaQuestionList;}
+    public List<ITriviaQuestion> getQuestions() {return myITriviaQuestionList;}
 
     @Override
     public ArrayList<int[]> getTrav() {
@@ -180,31 +182,23 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(SELECT_NODE, null, position);
     }
 
-    public void processTriviaAnswer(String userAnswer) {
+    @Override
+    public void processTriviaAnswer(final String theUserAnswer) {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
         String expectedAnswer = currentNode.getTriviaQuestion().getAnswer().trim();
-        if (expectedAnswer.toLowerCase().startsWith("answer:")) {
-            expectedAnswer = expectedAnswer.substring("answer:".length()).trim();
-        }
-        boolean correct = userAnswer.equalsIgnoreCase(expectedAnswer);
-        Random ran = new Random();
-        int findOut = ran.nextInt(2);
-        boolean popStack = false;
-        if (findOut == 0) {
-            popStack = true;
-        }
-        myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, popStack);
-        if (popStack) {
+        boolean correct = theUserAnswer.equalsIgnoreCase(expectedAnswer);
+        myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
+        if (correct) {
             movePlayer(currentTriviaRoom);
         } else {
             lockPath(currentTriviaRoom);
         }
     }
 
-    public TriviaQuestion getQuestionForNode(int[] position){
-        return myMazeBoard[position[0]][position[1]].getTriviaQuestion();
+    @Override
+    public ITriviaQuestion getCurrentTriviaQuestion() {
+        return myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]].getTriviaQuestion();
     }
-
 
     private void lockPath(int[] position) {
         connectionBreaker(myMazeBoard[position[0]][position[1]]);
@@ -226,6 +220,8 @@ public class Maze implements IMaze {
     }
 
 
+    // TODO Nodes inserted to board may contain duplicate
+    //  trivia questions, fix later (probably use a hashset).
     private Node[][] boardCreation() {
         Node[][] board = new Node[myMazeDimension][myMazeDimension];
         //puts the nodes on the board
@@ -234,8 +230,8 @@ public class Maze implements IMaze {
                 board[i][j] = new Node((new int[]{i, j}),
                         false, new ArrayList<>(),
                         false,
-                        0, new TriviaQTrueFalse(
-                                "", "", "", ""));
+                        0,
+                        myITriviaQuestionList.get(new Random().nextInt(myITriviaQuestionList.size())));
             }
         }
 
@@ -243,22 +239,10 @@ public class Maze implements IMaze {
 
         boardConnecting(board);
 
-        // delete later.
-        /*for (int i = 0; i < myMazeDimension ; i++) {
-            for (int j = 0; j < myMazeDimension ; j++) {
-                LoggerManager.showInfo("entry in matrix: " + Arrays.toString(board[i][j].curPos()));
-                for (final int[] nodeLinks : board[i][j].introLinks()) {
-                    LoggerManager.showInfo(Arrays.toString(nodeLinks));
-                }
-                LoggerManager.showInfo("\n");
-            }
-        }*/
-        // delete later.
-
         return board;
     }
 
-    // TODO possibly reduce code here.
+
     private void boardEntraceNExit(final Node[][] theBoard) {
         //puts the entrances on opposite sides of each other
         Random ran = new Random();
@@ -298,13 +282,6 @@ public class Maze implements IMaze {
                 int readThrough = 0;
                 int center = 0;
                 final List<int[]> nodeValidity = findBoundOut(theBoard[i][j]);
-
-                // delete later.
-                /*for (int[] validCoordinates : nodeValidity) {
-                    LoggerManager.showInfo(Arrays.toString(validCoordinates));
-                }
-                LoggerManager.showInfo("\n");*/
-                // delete later.
 
                 Random findLink = new Random();
 
@@ -369,8 +346,8 @@ public class Maze implements IMaze {
     }
 
     private void manualLoading(IMaze theLoading) {
-        myTriviaQuestionList.clear();
-        myTriviaQuestionList.addAll(theLoading.getQuestions());
+        myITriviaQuestionList.clear();
+        myITriviaQuestionList.addAll(theLoading.getQuestions());
 
         myTraversed.clear();
         myTraversed.addAll(theLoading.getTrav());
@@ -478,7 +455,7 @@ public class Maze implements IMaze {
 
     private void fillTriviaQuestionListRandomly() {
         for (int i = 0; i < myMazeDimension * myMazeDimension; i++) {
-            myTriviaQuestionList.add(TriviaQuestionFactory
+            myITriviaQuestionList.add(TriviaQuestionFactory
                     .createRandomTriviaQuestion(myQueryQA));
             myQueryQA.queryRandomQuestion();
         }
