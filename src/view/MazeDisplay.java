@@ -1,12 +1,13 @@
 package view;
 
-import javax.swing.JFrame;
-import javax.swing.JMenuBar;
-import javax.swing.JPanel;
+import javax.swing.*;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.io.IOException;
 
 import model.IMaze;
 import model.Maze;
@@ -17,13 +18,18 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
     private TimerElapse myTimerPanel;
 
+    private JButton myNewGameButton, myLoadGameButton;
+
+    private JButton myLoad1, myLoad2, myLoad3;
+
+    private JFrame mySelectionWindow, myLoadWindow;
+
     private static final IMaze MAZE_BOARD = Maze.getInstance();
 
     public MazeDisplay() {
         super();
-        setUpAndLayoutComponents();
         addPropertyChangeListeners();
-        setupFrame();
+        chooseGameType();
     }
 
     private void setUpAndLayoutComponents() {
@@ -58,6 +64,103 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         pack();
         setLocationRelativeTo(null);
         setVisible(true);
+    }
+
+    private void chooseGameType() {
+        mySelectionWindow = new JFrame();
+        mySelectionWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        final LauncherActionListener lAL = new LauncherActionListener();
+        final JPanel displayPanel = new JPanel();
+
+        displayPanel.add(new JLabel("Select Type of Game to Start:"));
+        myNewGameButton = new JButton("New Game");
+        myNewGameButton.addActionListener(lAL);
+        myLoadGameButton = new JButton("Load Game");
+        myLoadGameButton.addActionListener(lAL);
+
+        mySelectionWindow.add(displayPanel, BorderLayout.NORTH);
+        mySelectionWindow.add(myNewGameButton, BorderLayout.CENTER);
+        mySelectionWindow.add(myLoadGameButton, BorderLayout.EAST);
+
+        mySelectionWindow.setResizable(false);
+        mySelectionWindow.pack();
+
+        mySelectionWindow.setVisible(true);
+        mySelectionWindow.setLocationRelativeTo(null);
+    }
+
+    private void selectLoadWindow() {
+        myLoadWindow = new JFrame();
+        myLoadWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        final LauncherActionListener lAL = new LauncherActionListener();
+        final JPanel displayPanel = new JPanel();
+
+        displayPanel.add(new JLabel("Select Load File:"));
+        myLoad1 = new JButton("Load 1");
+        myLoad1.addActionListener(lAL);
+        myLoad2 = new JButton("Load 2");
+        myLoad2.addActionListener(lAL);
+        myLoad3 = new JButton("Load 3");
+        myLoad3.addActionListener(lAL);
+
+        myLoadWindow.add(displayPanel, BorderLayout.NORTH);
+        myLoadWindow.add(myLoad1, BorderLayout.WEST);
+        myLoadWindow.add(myLoad2, BorderLayout.CENTER);
+        myLoadWindow.add(myLoad3, BorderLayout.EAST);
+
+        myLoadWindow.setResizable(false);
+        myLoadWindow.pack();
+
+        myLoadWindow.setVisible(true);
+        myLoadWindow.setLocationRelativeTo(null);
+    }
+
+    private final class LauncherActionListener implements ActionListener {
+
+        /**
+         * Responds to either loading or starting a new game.
+         *
+         * @param theEvent the action event triggered by the menu item selection.
+         */
+        @Override
+        public void actionPerformed(final ActionEvent theEvent) {
+
+            if (theEvent.getSource() == myNewGameButton) {
+                mySelectionWindow.dispose();
+                setUpAndLayoutComponents();
+                setupFrame();
+            }
+            if (theEvent.getSource() == myLoadGameButton) {
+                mySelectionWindow.dispose();
+                selectLoadWindow();
+            }
+
+            if (theEvent.getSource() == myLoad1 ||
+                    theEvent.getSource() == myLoad2 ||
+                    theEvent.getSource() == myLoad3) {
+                String nameFile;
+                if (theEvent.getSource() == myLoad1) {
+                    nameFile = "Save_1";
+                } else if (theEvent.getSource() == myLoad2) {
+                    nameFile = "Save_2";
+                } else {
+                    nameFile = "Save_3";
+                }
+
+                myLoadWindow.dispose();
+
+                setUpAndLayoutComponents();
+                setupFrame();
+
+                try {
+                    MAZE_BOARD.loadGame(nameFile);
+                } catch (IOException | ClassNotFoundException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
     }
 
     @Override
