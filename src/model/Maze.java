@@ -130,6 +130,9 @@ public class Maze implements IMaze {
     public int[] getCurrentRoom() {return currentTriviaRoom;}
 
     @Override
+    public List<int[]> getMyDisconnected() {return myDisconnected;}
+
+    @Override
     public boolean linkExists(int[] theNode1, int[] theNode2) { return linkageCheck(theNode1, theNode2); }
 
     // Logic to only move player if the question is already answered or if the user
@@ -305,10 +308,6 @@ public class Maze implements IMaze {
 
             toSave.writeObject(getInstance());
 
-            for (int[] within : getInstance().getTrav()) {
-                System.out.println("SAVED TRAVERSALS: " + Arrays.toString(within));
-            }
-
             toSave.close();
             file.close();
         } catch (IOException iOE) {
@@ -323,10 +322,6 @@ public class Maze implements IMaze {
             ObjectInputStream toLoad = new ObjectInputStream(file);
 
             placeHolder = (IMaze) toLoad.readObject();
-
-            for (int[] within : placeHolder.getTrav()) {
-                System.out.println("LOADED TRAVERSALS: " + Arrays.toString(within));
-            }
 
             manualLoading(placeHolder);
 
@@ -348,13 +343,15 @@ public class Maze implements IMaze {
         myTraversed.clear();
         myTraversed.addAll(theLoading.getTrav());
 
+        myDisconnected.clear();
+        myDisconnected.addAll(theLoading.getMyDisconnected());
+
         myExit = theLoading.getExit();
 
         myTimerInMS = theLoading.getTime();
 
         for (int i = 0; i < myMazeDimension ; i++) {
             for (int j = 0; j < myMazeDimension ; j++) {
-                System.out.println(i + " " + j);
                 myMazeBoard[i][j] = myMazeBoard[i][j].inserting(theLoading.getBoard()[i][j]);
             }
         }

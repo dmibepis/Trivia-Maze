@@ -11,32 +11,27 @@ public interface INode extends Serializable {
      */
     int[] curPos();
 
-//    /**
-//     * Gets the question for the selected node.
-//     *
-//     * @return the question of the selected node in String form.
-//     */
-//    String getQuestion();
-//
-//    /**
-//     * Remakes the node with a new question.
-//     *
-//     * @param theQuestion give a question.
-//     * @return new node with a different question.
-//     */
-//    Node redoQuestion(String theQuestion);
-
     /**
-     * Signifies the exit to the maze if true, otherwise false.
+     * Adds a linkage, used to start building connections between nodes.
      *
-     * @return the exit of the maze.
+     * @param theCoords adds a connection to the list.
+     * @return the same node with a new list item added.
      */
-    boolean validExit();
-
     Node moreLink(int[] theCoords);
 
+    /**
+     * Use this to break/remove a link from a node.
+     *
+     * @param theCoords the direction to remove from the list.
+     * @return the same node with coordinate removed from the list.
+     */
     Node lessLink(int[] theCoords);
 
+    /**
+     * Used to access possible directions.
+     *
+     * @return the possible ways the node inputted can go.
+     */
     List<int[]> introLinks();
 
     /**
@@ -46,6 +41,11 @@ public interface INode extends Serializable {
      */
     Node designateExit();
 
+    /**
+     * Marks the node traversed.
+     *
+     * @return changed value of traversal to true
+     */
     Node traversed();
 
     /**
@@ -62,6 +62,11 @@ public interface INode extends Serializable {
      */
     int problemAttempts();
 
+    /**
+     * Clears the nodes and remakes connections.
+     *
+     * @return new node with new information.
+     */
     Node restarting();
 
     /**
@@ -71,5 +76,11 @@ public interface INode extends Serializable {
      */
     ITriviaQuestion getTriviaQuestion();
 
+    /**
+     * Used for loading nodes from saves.
+     *
+     * @param theInsertion the node from other maze to load.
+     * @return new node that contains information from a loaded maze node.
+     */
     Node inserting(Node theInsertion);
 }

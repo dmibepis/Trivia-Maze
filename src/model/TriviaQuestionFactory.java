@@ -7,7 +7,7 @@ package model;
  * @author Dylon Bernal
  * @version 0.1
  */
-public final class TriviaQuestionFactory {
+public final class TriviaQuestionFactory  {
 
     /**
      *  Creates a random trivia question.
