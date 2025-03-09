@@ -30,6 +30,8 @@ public interface IMaze extends PropertyChangeController, Serializable {
 
     int[] getCurrentRoom();
 
+    List<int[]> getMyDisconnected();
+
     boolean linkExists(int[] theNode1, int[] theNode2);
 
     void moveToNode(int[] theDestination);
