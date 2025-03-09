@@ -1,10 +1,13 @@
 package model;
 
+import java.util.Objects;
+
 /**
  *  Represents a trivia question that has a type
  *  (e.g. True/False, Multiple Choice etc.), a question,
  *  choices if any (e.g. multiple choice have choices A-D),
  *  and an answer.
+ *
  * @author Dylon Bernal
  * @version 0.1
  */
@@ -27,10 +30,10 @@ public class TriviaQuestion implements ITriviaQuestion {
                           final String theQuestion,
                           final String theQuestionAnswerChoices,
                           final String theAnswer) {
-        myQuestionType = theQuestionType;
-        myQuestion = theQuestion;
-        myQuestionAnswerChoices = theQuestionAnswerChoices;
-        myAnswer = theAnswer;
+        myQuestionType = Objects.requireNonNull(theQuestionType);
+        myQuestion = Objects.requireNonNull(theQuestion);
+        myQuestionAnswerChoices = Objects.requireNonNull(theQuestionAnswerChoices);
+        myAnswer = Objects.requireNonNull(theAnswer);
     }
 
     @Override
