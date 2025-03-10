@@ -6,6 +6,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Random;
 
 public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener {
     private static final Dimension DIMENSION = new Dimension(300,600);
@@ -27,12 +28,12 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
     private final ButtonGroup multipleChoiceGroup;
 
 
-    public MazeTriviaDisplay(PropertyChangeController gameController) {
+    public MazeTriviaDisplay(final PropertyChangeController theGameController) {
         setPreferredSize(DIMENSION);
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-        gameController.addPropertyChangeListener(this);
+        theGameController.addPropertyChangeListener(this);
 
         questionLabel = new JLabel("Move to a room to get a trivia question!", SwingConstants.CENTER);
         submitButton = new JButton("Submit");
@@ -101,8 +102,9 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         if ("QUESTION_DISPLAY".equals(theEvent.getPropertyName())) {
             int[] currentRoom = (int[]) theEvent.getNewValue();
             //Question currentQuestion = ((Maze) Maze.getInstance()).getQuestionForNode(currentRoom);
+            final ITriviaQuestion currentITriviaQuestion = Maze.getInstance().getCurrentTriviaQuestion();
             feedbackLabel.setText("");
-            //updateUIForQuestion(currentQuestion);
+            updateUIForQuestion(currentITriviaQuestion);
             // Clear any previous answers.
             shortAnswerField.setText("");
             trueFalseGroup.clearSelection();
@@ -120,13 +122,13 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         }
     }
 
-    private void updateUIForQuestion(Question theQuestion) {
+    private void updateUIForQuestion(final ITriviaQuestion theQuestion) {
         shortAnswerField.setVisible(false);
         trueFalsePanel.setVisible(false);
         multipleChoicePanel.setVisible(false);
 
         String questionType = theQuestion.getQuestionType();
-        String pureQuestion = theQuestion.getQuestionWithoutChoices();
+        String pureQuestion = theQuestion.getQuestion();
 
         String htmlWrappedQuestion = "<html>"
                 + "<div style='width:200px; text-align:center;'>"
@@ -147,7 +149,7 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
             case "Multiple Choice" -> {
                 multipleChoicePanel.setVisible(true);
                 questionLabel.setText(htmlWrappedQuestion);
-                String[] choices = theQuestion.getAnswerChoices().split("\\n");
+                String[] choices = theQuestion.getQuestionAnswerChoices().split("\\n");
                 if (choices.length > 0) {
                     optionA.setText(choices[0].trim());
                 }

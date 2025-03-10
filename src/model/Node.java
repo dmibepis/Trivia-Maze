@@ -1,6 +1,7 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class Node implements INode {
@@ -14,21 +15,21 @@ public class Node implements INode {
 
     private final int myAttempts;
 
-    private final TriviaQuestion myTriviaQuestion;
+    private final ITriviaQuestion myITriviaQuestion;
 
     public Node(final int[] theCoord, final boolean theExit, final List<int[]> theLink,
-                final boolean theTraversed, final int theAttempts, final TriviaQuestion theQuestion) {
+                final boolean theTraversed, final int theAttempts, final ITriviaQuestion theQuestion) {
         myCoordinates = theCoord;
         myExit = theExit;
         myLinks = theLink;
         myTraversed = theTraversed;
         myAttempts = theAttempts;
-        myTriviaQuestion = theQuestion;
+        myITriviaQuestion = theQuestion;
     }
 
     @Override
-    public TriviaQuestion getTriviaQuestion() {
-        return myTriviaQuestion;
+    public ITriviaQuestion getTriviaQuestion() {
+        return myITriviaQuestion;
     }
 
     @Override
@@ -45,7 +46,15 @@ public class Node implements INode {
     public Node moreLink(int[] theCoords) {
         List<int[]> copy = new ArrayList<>(myLinks);
         copy.add(theCoords);
-        return new Node(myCoordinates, myExit, copy, myTraversed, myAttempts, myTriviaQuestion);
+        return new Node(myCoordinates, myExit, copy, myTraversed, myAttempts, myITriviaQuestion);
+    }
+
+    @Override
+    public Node lessLink(int[] theCoords) {
+        List<int[]> copy = new ArrayList<>(myLinks);
+        copy.removeIf(link -> Arrays.equals(link, theCoords));
+
+        return new Node(myCoordinates, myExit, copy, myTraversed, myAttempts, myITriviaQuestion);
     }
 
     @Override
@@ -55,12 +64,12 @@ public class Node implements INode {
 
     @Override
     public Node designateExit() {
-        return new Node(myCoordinates, true, myLinks, false, myAttempts, myTriviaQuestion);
+        return new Node(myCoordinates, true, myLinks, false, myAttempts, myITriviaQuestion);
     }
 
     @Override
     public Node traversed() {
-        return new Node(myCoordinates, false, myLinks, true, myAttempts, myTriviaQuestion);
+        return new Node(myCoordinates, false, myLinks, true, myAttempts, myITriviaQuestion);
     }
 
     @Override
@@ -75,6 +84,9 @@ public class Node implements INode {
 
     @Override
     public Node restarting() {
-        return new Node(myCoordinates, false, new ArrayList<>(), false, 0, myTriviaQuestion);
+        return new Node(myCoordinates, false, new ArrayList<>(), false, 0, myITriviaQuestion);
     }
+
+    @Override
+    public Node inserting(Node theInsertion) { return theInsertion;}
 }

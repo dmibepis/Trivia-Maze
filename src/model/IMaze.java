@@ -1,10 +1,10 @@
 package model;
 
-import java.beans.PropertyChangeEvent;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 
 public interface IMaze extends PropertyChangeController, Serializable {
 
@@ -18,9 +18,20 @@ public interface IMaze extends PropertyChangeController, Serializable {
 
     int[] getExit();
 
+    long getTime();
+
+    Node[][] getBoard();
+
+    Queue<ITriviaQuestion> getQuestions();
+
     ArrayList<int[]> getTrav();
 
     int getDimension();
+
+    int[] getCurrentRoom();
+
+    boolean linkExists(int[] theNode1, int[] theNode2);
+
     void moveToNode(int[] theDestination);
 
     void accessableNode(int[] theDestination);
@@ -30,5 +41,9 @@ public interface IMaze extends PropertyChangeController, Serializable {
      */
     void advanceTime();
 
+    /** processes the answer given by player from the view. */
     void processTriviaAnswer(String userAnswer);
+
+    /** Gets the current nodes trivia question. */
+    ITriviaQuestion getCurrentTriviaQuestion();
 }

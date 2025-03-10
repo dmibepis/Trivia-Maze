@@ -35,6 +35,8 @@ public interface INode extends Serializable {
 
     Node moreLink(int[] theCoords);
 
+    Node lessLink(int[] theCoords);
+
     List<int[]> introLinks();
 
     /**
@@ -67,5 +69,7 @@ public interface INode extends Serializable {
      *
      * @return the trivia question for this node.
      */
-    TriviaQuestion getTriviaQuestion();
+    ITriviaQuestion getTriviaQuestion();
+
+    Node inserting(Node theInsertion);
 }

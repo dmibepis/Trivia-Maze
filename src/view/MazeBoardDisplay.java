@@ -34,6 +34,8 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private final List<int[]> myTraNodes = new ArrayList<>();
 
+    private final List<int[]> myDisCons = new ArrayList<>();
+
     final int mySlots;
     final int mySpacingX;
     final int mySpacingY;
@@ -72,6 +74,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private void drawNodes(Graphics2D the2D) {
         int[] exitNode = mySingleton.getExit();
+        int[] curPos = mySingleton.getCurrentRoom();
         for (int i = 1; i < mySlots; i += 2) {
             for (int j = 1; j < mySlots; j += 2) {
                 //use the calculations from these when adjusting nodes since it was calculated by Y offset.
@@ -88,6 +91,13 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 for (int[] within : myTraNodes) {
                     if (within[0] == j/2 && within[1] == i/2) {
                         the2D.setColor(Color.GREEN);
+                    }
+                }
+
+                //colors the current node differently.
+                if (curPos != null) {
+                    if (curPos[0] == j/2 && curPos[1] == i/2) {
+                        the2D.setColor(Color.ORANGE);
                     }
                 }
 
@@ -118,11 +128,23 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                             mySpacingX * j + mySpacingX/2, mySpacingY * i,
                             mySpacingX * (within[0] * 2 + 1)+ mySpacingX/2, mySpacingY * (within[1] * 2 + 1));
                     theLinkage.setColor(Color.BLUE);
+                    if (mySingleton.linkExists(new int[]{j/2, i/2}, new int[]{within[0], within[1]})) {
+                        theLinkage.setColor(Color.GREEN);
+                    }
                     theLinkage.fill(line);
                     theLinkage.draw(line);
 
                 }
             }
+        }
+
+        for (int[] within : myDisCons) {
+            final Shape line = new Line2D.Double(
+                    mySpacingX * (within[0] * 2 + 1) + mySpacingX/2, mySpacingY * (within[1] * 2 + 1),
+                    mySpacingX * (within[2] * 2 + 1)+ mySpacingX/2, mySpacingY * (within[3] * 2 + 1));
+            theLinkage.setColor(Color.RED);
+            theLinkage.fill(line);
+            theLinkage.draw(line);
         }
     }
 
@@ -155,27 +177,33 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 break;
             case NEW_GAME:
                 myTraNodes.clear();
+                myDisCons.clear();
                 repaint();
                 break;
             case LOAD_GAME:
-                System.out.println("Before nodes: ");
-                for (int[] within : myTraNodes) {
-                    System.out.println(Arrays.toString(within));
-                }
                 myTraNodes.clear();
                 ArrayList<?> check = (ArrayList<?>) propertyChangeEvent.getOldValue();
                 for (int i = 0; i <= check.size() - 1; i++) {
-                    System.out.println("Loaded.");
                     final int[] we = (int[]) check.get(i);
                     myTraNodes.add(we);
                 }
-                System.out.println("After nodes: ");
-                for (int[] within : myTraNodes) {
-                    System.out.println(Arrays.toString(within));
+                myDisCons.clear();
+                ArrayList<?> check1 = (ArrayList<?>) propertyChangeEvent.getNewValue();
+                for (int i = 0; i <= check1.size() - 1; i++) {
+                    final int[] we = (int[]) check.get(i);
+                    myDisCons.add(we);
                 }
-                System.out.println("Received. " + mySingleton);
                 repaint();
                 break;
+            case CUT_CONNECTION:
+                myDisCons.add((int[]) propertyChangeEvent.getNewValue());
+                repaint();
+                break;
+            case LOSEWIN:
+                //replace this once we get a more robust way of telling the user they lost
+                if ((boolean) propertyChangeEvent.getNewValue()) {
+                    System.exit(0);
+                }
         }
     }
 

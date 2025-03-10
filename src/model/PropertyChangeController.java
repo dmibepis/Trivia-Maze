@@ -35,6 +35,12 @@ public interface PropertyChangeController extends Serializable {
     /** For when the timer advances in model. */
     String TIMER_ADVANCED = "TIMER_ADVANCED";
 
+    /** Whenever a node is solved incorrectly */
+    String CUT_CONNECTION = "CUT_CONNECTION";
+
+    /** Checks if the game was lost */
+    String LOSEWIN = "LOSEWIN";
+
     /**
      * Add a PropertyChangeListener to the listener list. The listener is registered for
      * all properties. The same listener object may be added more than once, and will be
