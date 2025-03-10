@@ -1,7 +1,6 @@
 package view;
 
 import model.IMaze;
-import model.Node;
 
 import javax.swing.*;
 import javax.swing.event.MouseInputAdapter;
@@ -9,11 +8,9 @@ import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
-import java.awt.geom.Rectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static model.PropertyChangeController.*;
@@ -225,8 +222,8 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                             mySpacingY * i - (mySpacingY/2) < theEvent.getY() &&
                             mySpacingY * i + (mySpacingY/2) > theEvent.getY()) {
                         mySingleton.moveToNode(new int[]{(theEvent.getX() / mySpacingX)/2,
-                                    (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
-                                            - (mySpacingY/2))/mySpacingY) / 2});
+                                (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
+                                        - (mySpacingY/2))/mySpacingY) / 2});
                         break;
                     }
                 }
@@ -251,7 +248,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                         mouseIn = true;
                         myLivePos = new int[]{(theEvent.getX() / mySpacingX)/2,
                                 (((theEvent.getY() - (mySpacingY / 2 ) / mySpacingY)
-                                - (mySpacingY/2))/mySpacingY) / 2};
+                                        - (mySpacingY/2))/mySpacingY) / 2};
                         mySingleton.accessableNode(myLivePos);
                         break;
                     }
