@@ -2,14 +2,13 @@ package model;
 
 import Logging.LoggerManager;
 
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
+import javax.sound.sampled.FloatControl;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.Serial;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -195,7 +194,18 @@ public class Maze implements IMaze {
         myTraversed.add(position);
         myPCS.firePropertyChange(SELECT_NODE, null, position);
     }
-
+    private void playSound(String soundFilePath) {
+        try {
+            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(new File(soundFilePath));
+            Clip clip = AudioSystem.getClip();
+            clip.open(audioInputStream);
+            FloatControl gainControl = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+            gainControl.setValue(-10.0f);
+            clip.start();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
     @Override
     public void processTriviaAnswer(final String theUserAnswer) {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
@@ -203,11 +213,13 @@ public class Maze implements IMaze {
         boolean correct = theUserAnswer.equalsIgnoreCase(expectedAnswer);
         scoreManager.updateScore(correct);
         myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
-        if (correct) {
-            movePlayer(currentTriviaRoom);
-        } else {
-            lockPath(currentTriviaRoom);
-        }
+            if (correct) {
+                movePlayer(currentTriviaRoom);
+                playSound("dataBase/sounds/correct_answer.wav");
+            } else {
+                lockPath(currentTriviaRoom);
+                playSound("dataBase/sounds/wrong_answer.wav");
+            }
     }
 
     @Override
