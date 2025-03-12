@@ -187,7 +187,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 myDisCons.clear();
                 ArrayList<?> check1 = (ArrayList<?>) propertyChangeEvent.getNewValue();
                 for (int i = 0; i <= check1.size() - 1; i++) {
-                    final int[] we = (int[]) check.get(i);
+                    final int[] we = (int[]) check1.get(i);
                     myDisCons.add(we);
                 }
                 repaint();

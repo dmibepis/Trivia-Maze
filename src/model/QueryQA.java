@@ -111,10 +111,12 @@ public class QueryQA implements Serializable {
     }
 
     /**
-     *  Queries random trivia question from database.
-     *  This must be called first in order for the getters to
-     *  have any tangible information about a trivia question
-     *  from the database.
+     *  Queries random trivia question from database. This does not have to
+     *  be called initially for the getters to have any tangible information
+     *  about a trivia question from the database. However, after garnering
+     *  the first trivia question from the getters, this method should be
+     *  called once before using the getters again to get a new trivia
+     *  question.
      */
     public void queryRandomQuestion() {
         final String dbTable = DATABASE_TABLES[RANDOM_INTEGER.nextInt(DATABASE_TABLES.length)];

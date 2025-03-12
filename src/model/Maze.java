@@ -1,5 +1,7 @@
 package model;
 
+import Logging.LoggerManager;
+
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.FileInputStream;
@@ -8,7 +10,13 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serial;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+import java.util.Random;
 
 public class Maze implements IMaze {
 
@@ -34,7 +42,7 @@ public class Maze implements IMaze {
     private final QueryQA myQueryQA;
 
     /** Holds the trivia questions. */
-    private final Queue<ITriviaQuestion> myITriviaQuestionList = new LinkedList<>();
+    //private final Queue<ITriviaQuestion> myITriviaQuestionList = new LinkedList<>();
 
     /** Gives the exit to the maze via array */
     private int[] myExit;
@@ -67,7 +75,6 @@ public class Maze implements IMaze {
         myDisconnected = new ArrayList<>();
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
-        fillTriviaQuestionListRandomly();
         myMazeBoard = boardCreation();
     }
 
@@ -114,9 +121,6 @@ public class Maze implements IMaze {
     public Node[][] getBoard() {return myMazeBoard;}
 
     @Override
-    public Queue<ITriviaQuestion> getQuestions() {return myITriviaQuestionList;}
-
-    @Override
     public ArrayList<int[]> getTrav() {
         return (ArrayList<int[]>) myTraversed;
     }
@@ -128,6 +132,9 @@ public class Maze implements IMaze {
 
     @Override
     public int[] getCurrentRoom() {return currentTriviaRoom;}
+
+    @Override
+    public List<int[]> getMyDisconnected() {return myDisconnected;}
 
     @Override
     public boolean linkExists(int[] theNode1, int[] theNode2) { return linkageCheck(theNode1, theNode2); }
@@ -227,7 +234,7 @@ public class Maze implements IMaze {
                         false, new ArrayList<>(),
                         false,
                         0,
-                        myITriviaQuestionList.remove());
+                        TriviaQuestionFactory.createRandomTriviaQuestion());
             }
         }
 
@@ -305,10 +312,6 @@ public class Maze implements IMaze {
 
             toSave.writeObject(getInstance());
 
-            for (int[] within : getInstance().getTrav()) {
-                System.out.println("SAVED TRAVERSALS: " + Arrays.toString(within));
-            }
-
             toSave.close();
             file.close();
         } catch (IOException iOE) {
@@ -324,10 +327,6 @@ public class Maze implements IMaze {
 
             placeHolder = (IMaze) toLoad.readObject();
 
-            for (int[] within : placeHolder.getTrav()) {
-                System.out.println("LOADED TRAVERSALS: " + Arrays.toString(within));
-            }
-
             manualLoading(placeHolder);
 
             toLoad.close();
@@ -342,19 +341,20 @@ public class Maze implements IMaze {
     }
 
     private void manualLoading(IMaze theLoading) {
-        myITriviaQuestionList.clear();
-        myITriviaQuestionList.addAll(theLoading.getQuestions());
-
         myTraversed.clear();
         myTraversed.addAll(theLoading.getTrav());
+
+        myDisconnected.clear();
+        myDisconnected.addAll(theLoading.getMyDisconnected());
 
         myExit = theLoading.getExit();
 
         myTimerInMS = theLoading.getTime();
 
+        currentTriviaRoom = theLoading.getCurrentRoom();
+
         for (int i = 0; i < myMazeDimension ; i++) {
             for (int j = 0; j < myMazeDimension ; j++) {
-                System.out.println(i + " " + j);
                 myMazeBoard[i][j] = myMazeBoard[i][j].inserting(theLoading.getBoard()[i][j]);
             }
         }
@@ -447,14 +447,6 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(CUT_CONNECTION, placesToBe > 1, hold);
 
         didYouLoseOrWin();
-    }
-
-    private void fillTriviaQuestionListRandomly() {
-        for (int i = 0; i < myMazeDimension * myMazeDimension; i++) {
-            myITriviaQuestionList.add(TriviaQuestionFactory
-                    .createRandomTriviaQuestion(myQueryQA));
-            myQueryQA.queryRandomQuestion();
-        }
     }
 
     private void didYouLoseOrWin() {
