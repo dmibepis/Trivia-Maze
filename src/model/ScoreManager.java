@@ -1,0 +1,47 @@
+package model;
+
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
+
+public class ScoreManager {
+    private int score;
+    private final PropertyChangeSupport pcs;
+
+    public ScoreManager() {
+        pcs = new PropertyChangeSupport(this);
+        resetScore();
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        pcs.addPropertyChangeListener(listener);
+    }
+
+//    public int getScore() {
+//        return score;
+//    }
+
+
+    public void updateScore(boolean correct) {
+        int oldScore = score;
+        if (correct) {
+            score += 100;
+        }
+        if (score < 0) {
+            score = 0;
+        }
+        pcs.firePropertyChange("SCORE_UPDATE", oldScore, score);
+    }
+
+    public void finishMaze() {
+        int oldScore = score;
+        score += 500;
+        pcs.firePropertyChange("SCORE_UPDATE", oldScore, score);
+    }
+
+    // Resets the score.
+    public void resetScore() {
+        int oldScore = score;
+        score = 0;
+        pcs.firePropertyChange("SCORE_UPDATE", oldScore, score);
+    }
+}
