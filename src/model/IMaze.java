@@ -61,13 +61,6 @@ public interface IMaze extends PropertyChangeController, Serializable {
     Node[][] getBoard();
 
     /**
-     * Finds the question to display.
-     *
-     * @return Gives the queue of all questions
-     */
-    Queue<ITriviaQuestion> getQuestions();
-
-    /**
      * Lists the traversed nodes.
      *
      * @return a list of nodes that have been traversed.

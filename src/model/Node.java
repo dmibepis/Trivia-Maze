@@ -100,7 +100,7 @@ public class Node implements INode {
 
     @Override
     public Node restarting() {
-        return new Node(myCoordinates, false, new ArrayList<>(), false, 0, myITriviaQuestion);
+        return new Node(myCoordinates, false, new ArrayList<>(), false, 0, TriviaQuestionFactory.createRandomTriviaQuestion());
     }
 
     @Override

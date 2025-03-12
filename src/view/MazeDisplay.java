@@ -164,6 +164,9 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
                     throw new RuntimeException(e);
                 }
             }
+
+            addPropertyChangeListeners();
+            MAZE_BOARD.resetGame();
         }
     }
 
