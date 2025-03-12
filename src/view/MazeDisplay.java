@@ -1,6 +1,10 @@
 package view;
 
-import javax.swing.*;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenuBar;
+import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -160,6 +164,9 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
                     throw new RuntimeException(e);
                 }
             }
+
+            addPropertyChangeListeners();
+            MAZE_BOARD.resetGame();
         }
     }
 

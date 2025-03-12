@@ -9,16 +9,19 @@ package model;
  */
 public final class TriviaQuestionFactory  {
 
+    /** Holds the singleton instance of QueryQa. */
+    private static final QueryQA QUERYQA = QueryQA.getInstance();
+
     /**
      *  Creates a random trivia question.
      *
-     * @param theQueryQAInstance the reference to a QueryQA instance.
-     * @return a random trivia question type.
+     * @return a random trivia question.
      */
-    public static ITriviaQuestion createRandomTriviaQuestion(final QueryQA theQueryQAInstance) {
-        return new TriviaQuestion(theQueryQAInstance.getQuestionType(),
-                theQueryQAInstance.getQuestion(),
-                theQueryQAInstance.getQuestionChoices(),
-                theQueryQAInstance.getAnswer());
+    public static ITriviaQuestion createRandomTriviaQuestion() {
+        QUERYQA.queryRandomQuestion();
+        return new TriviaQuestion(QUERYQA.getQuestionType(),
+                QUERYQA.getQuestion(),
+                QUERYQA.getQuestionChoices(),
+                QUERYQA.getAnswer());
     }
 }
