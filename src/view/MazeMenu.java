@@ -8,17 +8,8 @@ import java.io.IOException;
 
 public class MazeMenu extends JMenuBar {
 
-    private final JMenuItem mySaveSlot1;
-
-    private final JMenuItem mySaveSlot2;
-
-    private final JMenuItem mySaveSlot3;
-
-    private final JMenuItem myLoadSlot1;
-
-    private final JMenuItem myLoadSlot2;
-
-    private final JMenuItem myLoadSlot3;
+    private final JMenuItem mySaveSlot1, mySaveSlot2, mySaveSlot3,
+                            myLoadSlot1, myLoadSlot2, myLoadSlot3;
 
     private final JMenuItem myNewGame;
 

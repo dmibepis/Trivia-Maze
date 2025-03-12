@@ -5,11 +5,14 @@ import model.IMaze;
 import javax.swing.*;
 import javax.swing.event.MouseInputAdapter;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +23,12 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     private static final Dimension DIMENSION = new Dimension(600,600);
 
     private final IMaze mySingleton;
+
+    private JFrame myGameOverWindow;
+
+    private JButton myNewGameButton, myExitGameButton;
+
+    private int myScore;
 
     private boolean mouseIn;
 
@@ -199,18 +208,76 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
             case LOSEWIN:
                 //replace this once we get a more robust way of telling the user they lost
                 if ((boolean) propertyChangeEvent.getNewValue()) {
-                    System.exit(0);
+                    chooseActionType(true);
+                } else if (propertyChangeEvent.getOldValue() != null) {
+                    if (((String) propertyChangeEvent.getOldValue()).equals("WIN")) {
+                        chooseActionType(false);
+                    }
                 }
         }
+        //added this to keep up to date with score but it doesn't seem to work.
+        if ("SCORE_UPDATE".equals(propertyChangeEvent.getPropertyName())) {
+            myScore = (int) propertyChangeEvent.getNewValue();
+        }
+    }
+    private void chooseActionType(final boolean theResult) {
+        myGameOverWindow = new JFrame();
+        myGameOverWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        final LauncherActionListener lAL = new LauncherActionListener();
+        final JPanel displayPanel = new JPanel();
+
+        if (theResult) {
+            displayPanel.add(new JLabel("You've Lost! Choose an option:"));
+        } else {
+            displayPanel.add(new JLabel("You've Won! Choose an option:"));
+        }
+        myNewGameButton = new JButton("New Game");
+        myNewGameButton.addActionListener(lAL);
+        myExitGameButton = new JButton("Exit Game");
+        myExitGameButton.addActionListener(lAL);
+
+        final JPanel insidePanel = new JPanel(new BorderLayout());
+
+        insidePanel.add(myNewGameButton, BorderLayout.WEST);
+        insidePanel.add(myExitGameButton, BorderLayout.EAST);
+
+        final JPanel scorePanel = new JPanel();
+
+        scorePanel.add(new JLabel("Your final score was: " + myScore));
+
+        myGameOverWindow.add(displayPanel, BorderLayout.NORTH);
+        myGameOverWindow.add(scorePanel, BorderLayout.CENTER);
+        myGameOverWindow.add(insidePanel, BorderLayout.SOUTH);
+
+        myGameOverWindow.setResizable(false);
+        myGameOverWindow.pack();
+
+        myGameOverWindow.setVisible(true);
+        myGameOverWindow.setLocationRelativeTo(null);
     }
 
-//    private void repaintNode(int x, int y) {
-//        int repaintX = x * mySpacingX;
-//        int repaintY = mySpacingY * y - (mySpacingY/2);
-//        repaint(repaintX, repaintY, mySpacingX, mySpacingY);
-//    }
+    private final class LauncherActionListener implements ActionListener {
 
-    class localPanelMouse extends MouseInputAdapter {
+        /**
+         * Responds to either loading or starting a new game.
+         *
+         * @param theEvent the action event triggered by the menu item selection.
+         */
+        @Override
+        public void actionPerformed(final ActionEvent theEvent) {
+
+            if (theEvent.getSource() == myNewGameButton) {
+                myGameOverWindow.dispose();
+                mySingleton.resetGame();
+            }
+            if (theEvent.getSource() == myExitGameButton) {
+                myGameOverWindow.dispose();
+                System.exit(0);
+            }
+        }
+    }
+    private class localPanelMouse extends MouseInputAdapter {
 
         @Override
         public void mouseClicked(final MouseEvent theEvent) {
@@ -227,11 +294,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                         break;
                     }
                 }
-            }
-            //testing purposes (right click)
-            if (theEvent.getButton() ==3) {
-                myTraNodes.clear();
-                mySingleton.resetGame();
             }
             repaint();
         }

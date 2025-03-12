@@ -473,7 +473,7 @@ public class Maze implements IMaze {
 
     private void didYouLoseOrWin() {
         if (myMazeBoard[myExit[0]][myExit[1]].hasTraversed()) {
-            myPCS.firePropertyChange(LOSEWIN, null, false);
+            myPCS.firePropertyChange(LOSEWIN, "WIN", false);
             return;
         }
 
