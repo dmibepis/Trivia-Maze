@@ -100,8 +100,6 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
     @Override
     public void propertyChange(PropertyChangeEvent theEvent) {
         if ("QUESTION_DISPLAY".equals(theEvent.getPropertyName())) {
-            int[] currentRoom = (int[]) theEvent.getNewValue();
-            //Question currentQuestion = ((Maze) Maze.getInstance()).getQuestionForNode(currentRoom);
             final ITriviaQuestion currentITriviaQuestion = Maze.getInstance().getCurrentTriviaQuestion();
             feedbackLabel.setText("");
             updateUIForQuestion(currentITriviaQuestion);
@@ -115,7 +113,7 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
             if (correct) {
                 feedbackLabel.setText("Correct! Moving to next room...");
             } else {
-                feedbackLabel.setText("Wrong! Try again.");
+                feedbackLabel.setText("Wrong! Choose a different path.");
             }
         } else if ("LOCK_ROOM".equals(theEvent.getPropertyName())) {
 

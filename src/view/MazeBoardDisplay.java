@@ -233,6 +233,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 myTraNodes.clear();
                 mySingleton.resetGame();
             }
+            repaint();
         }
 
         @Override

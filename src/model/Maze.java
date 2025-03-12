@@ -32,6 +32,8 @@ public class Maze implements IMaze {
     /** The instance of maze to be used as a singleton */
     private static final IMaze USABLE_MAZE = new Maze();
 
+    private final ScoreManager scoreManager;
+
     /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
 
@@ -76,10 +78,16 @@ public class Maze implements IMaze {
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
+        scoreManager = new ScoreManager();
+
     }
 
     public static IMaze getInstance() {
         return USABLE_MAZE;
+    }
+
+    public ScoreManager getScoreManager() {
+        return scoreManager;
     }
 
     @Override
@@ -96,7 +104,7 @@ public class Maze implements IMaze {
         }
 
         currentTriviaRoom = null;
-
+        scoreManager.resetScore();
         boardEntraceNExit(myMazeBoard);
 
         boardConnecting(myMazeBoard);
@@ -193,6 +201,7 @@ public class Maze implements IMaze {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
         String expectedAnswer = currentNode.getTriviaQuestion().getAnswer().trim();
         boolean correct = theUserAnswer.equalsIgnoreCase(expectedAnswer);
+        scoreManager.updateScore(correct);
         myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
         if (correct) {
             movePlayer(currentTriviaRoom);
