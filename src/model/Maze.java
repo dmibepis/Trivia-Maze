@@ -209,6 +209,7 @@ public class Maze implements IMaze {
     @Override
     public void processTriviaAnswer(final String theUserAnswer) {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
+
         String expectedAnswer = currentNode.getTriviaQuestion().getAnswer().trim();
         boolean correct = theUserAnswer.equalsIgnoreCase(expectedAnswer);
         scoreManager.updateScore(correct);
