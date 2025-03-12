@@ -12,6 +12,10 @@ public final class TriviaQuestionFactory  {
     /** Holds the singleton instance of QueryQa. */
     private static final QueryQA QUERYQA = QueryQA.getInstance();
 
+    private TriviaQuestionFactory() {
+        super();
+    }
+
     /**
      *  Creates a random trivia question.
      *
