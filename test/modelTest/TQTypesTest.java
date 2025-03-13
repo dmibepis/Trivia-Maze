@@ -12,8 +12,6 @@ class TQTypesTest {
 
     private static final String TQ_SHORT_ANSWER = "Short Answer";
 
-    private static final String TQ_MOCK = "Mock";
-
     private static final String GET_QUESTION_TYPE_FAILED = "Trivia Question Type should be '";
 
     private static final String SINGLE_QUOTE = "'";
@@ -37,12 +35,5 @@ class TQTypesTest {
         assertEquals(TQ_SHORT_ANSWER,
                 TQTypes.SHORT_ANSWER.getQuestionType(),
                 GET_QUESTION_TYPE_FAILED + TQ_SHORT_ANSWER + SINGLE_QUOTE);
-    }
-
-    @Test
-    void testGetQuestionTypeMock() {
-        assertEquals(TQ_MOCK,
-                TQTypes.MOCK.getQuestionType(),
-                GET_QUESTION_TYPE_FAILED + TQ_MOCK + SINGLE_QUOTE);
     }
 }

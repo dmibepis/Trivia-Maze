@@ -50,16 +50,15 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         myTimerPanel = new TimerElapse(MAZE_BOARD);
         featuresPanel.add(myTimerPanel);
 
-        ScoreDisplay scoreDisplay = new ScoreDisplay();
-        featuresPanel.add(scoreDisplay);
+        /*ScoreDisplay scoreDisplay = new ScoreDisplay();
+        featuresPanel.add(scoreDisplay);*/
         myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
 
 
         JMenuBar myFileTab = new MazeMenu(MAZE_BOARD);
         setJMenuBar(myFileTab);
 
-        MAZE_BOARD.getScoreManager().addPropertyChangeListener(scoreDisplay);
-
+        //MAZE_BOARD.getScoreManager().addPropertyChangeListener(scoreDisplay);
     }
 
     private void addPropertyChangeListeners() {
