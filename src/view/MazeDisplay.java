@@ -1,10 +1,10 @@
 package view;
 
-import javax.swing.JButton;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenuBar;
 import javax.swing.JPanel;
+import javax.swing.JMenuBar;
+import javax.swing.JLabel;
+import javax.swing.JButton;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -49,10 +49,17 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         myTimerPanel = new TimerElapse(MAZE_BOARD);
         featuresPanel.add(myTimerPanel);
+
+        ScoreDisplay scoreDisplay = new ScoreDisplay();
+        featuresPanel.add(scoreDisplay);
         myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
+
 
         JMenuBar myFileTab = new MazeMenu(MAZE_BOARD);
         setJMenuBar(myFileTab);
+
+        MAZE_BOARD.getScoreManager().addPropertyChangeListener(scoreDisplay);
+
     }
 
     private void addPropertyChangeListeners() {

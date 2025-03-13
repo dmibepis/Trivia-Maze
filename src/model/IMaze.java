@@ -121,4 +121,6 @@ public interface IMaze extends PropertyChangeController, Serializable {
 
     /** Gets the current nodes trivia question. */
     ITriviaQuestion getCurrentTriviaQuestion();
+
+    ScoreManager getScoreManager();
 }
