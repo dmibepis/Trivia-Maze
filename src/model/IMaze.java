@@ -13,6 +13,8 @@ public interface IMaze extends PropertyChangeController, Serializable {
      */
     void resetGame();
 
+    void toggle();
+
     /**
      * Used to bring connections up from node to be found.
      *
@@ -115,6 +117,8 @@ public interface IMaze extends PropertyChangeController, Serializable {
      *  Advances the time in the Maze.
      */
     void advanceTime();
+
+    void skillcheck(boolean theResult);
 
     /** processes the answer given by player from the view. */
     void processTriviaAnswer(String userAnswer);

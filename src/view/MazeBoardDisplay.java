@@ -325,6 +325,10 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     }
                 }
             }
+            //note: this might be computationally heavy considering how much the mouse moves.
+            if (!mouseIn) {
+                repaint();
+            }
         }
     }
 }

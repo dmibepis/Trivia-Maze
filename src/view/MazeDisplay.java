@@ -5,8 +5,7 @@ import javax.swing.JPanel;
 import javax.swing.JMenuBar;
 import javax.swing.JLabel;
 import javax.swing.JButton;
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
@@ -28,6 +27,10 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
     private JFrame mySelectionWindow, myLoadWindow;
 
+    private JPanel myTriskiPanel;
+
+    private CardLayout myShuffle = new CardLayout();
+
     private static final IMaze MAZE_BOARD = Maze.getInstance();
 
     public MazeDisplay() {
@@ -37,14 +40,20 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
     }
 
     private void setUpAndLayoutComponents() {
+        myTriskiPanel = new JPanel(myShuffle);
         // adds the various view components to this frame.
         myExternalMainPanel = new JPanel(new BorderLayout());
 
         JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
         myExternalMainPanel.add(mazePanel, BorderLayout.WEST);
 
+        //card panel movement
+        JPanel barPanel = new BarLineSkillCheck(MAZE_BOARD);
         JPanel triviaPanel = new MazeTriviaDisplay(MAZE_BOARD);
-        myExternalMainPanel.add(triviaPanel, BorderLayout.EAST);
+        myTriskiPanel.add(barPanel, "Bar");
+        myTriskiPanel.add(triviaPanel, "Trivia");
+        myShuffle.show(myTriskiPanel, "Trivia");
+        myExternalMainPanel.add(myTriskiPanel, BorderLayout.EAST);
 
         JPanel featuresPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         myTimerPanel = new TimerElapse(MAZE_BOARD);
@@ -54,7 +63,6 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         featuresPanel.add(scoreDisplay);
         myExternalMainPanel.add(featuresPanel, BorderLayout.SOUTH);
 
-
         JMenuBar myFileTab = new MazeMenu(MAZE_BOARD);
         setJMenuBar(myFileTab);
 
@@ -63,6 +71,7 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
     private void addPropertyChangeListeners() {
         MAZE_BOARD.addPropertyChangeListener(myTimerPanel);
+        MAZE_BOARD.addPropertyChangeListener(this);
     }
 
     private void setupFrame() {
@@ -178,6 +187,15 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
+        if ("TRIVIA_FEEDBACK".equals(theEvent.getPropertyName())) {
+            boolean correct = (boolean) theEvent.getNewValue();
+            if (!correct) {
+                myShuffle.show(myTriskiPanel, "Bar");
+            }
+        }
 
+        if ("SKILLFIN".equals(theEvent.getPropertyName())) {
+            myShuffle.show(myTriskiPanel, "Trivia");
+        }
     }
 }
