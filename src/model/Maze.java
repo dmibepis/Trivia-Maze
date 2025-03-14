@@ -1,7 +1,5 @@
 package model;
 
-import Logging.LoggerManager;
-
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
@@ -12,9 +10,7 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 import java.util.Random;
 
 public class Maze implements IMaze {
@@ -31,7 +27,7 @@ public class Maze implements IMaze {
     /** The instance of maze to be used as a singleton */
     private static final IMaze USABLE_MAZE = new Maze();
 
-    //private final ScoreManager scoreManager;
+    private final ScoreManager scoreManager;
 
     /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
@@ -74,7 +70,7 @@ public class Maze implements IMaze {
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
-        //scoreManager = new ScoreManager();
+        scoreManager = new ScoreManager();
 
     }
 
@@ -83,8 +79,7 @@ public class Maze implements IMaze {
     }
 
     public ScoreManager getScoreManager() {
-        //return scoreManager;
-        return null;
+        return scoreManager;
     }
 
     @Override
@@ -101,7 +96,7 @@ public class Maze implements IMaze {
         }
 
         currentTriviaRoom = null;
-        //scoreManager.resetScore();
+        scoreManager.resetScore();
         boardEntraceNExit(myMazeBoard);
 
         boardConnecting(myMazeBoard);
@@ -210,7 +205,7 @@ public class Maze implements IMaze {
 
         String expectedAnswer = currentNode.getTriviaQuestion().getAnswer().trim();
         boolean correct = theUserAnswer.equalsIgnoreCase(expectedAnswer);
-        //scoreManager.updateScore(correct);
+        scoreManager.updateScore(correct);
         myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
             if (correct) {
                 movePlayer(currentTriviaRoom);
