@@ -15,6 +15,8 @@ public class MazeMenu extends JMenuBar {
 
     private final JMenuItem myExitGame;
 
+    private final JCheckBoxMenuItem myCheat;
+
     private final IMaze mySingleton;
 
     public MazeMenu(final IMaze theMaze) {
@@ -27,6 +29,7 @@ public class MazeMenu extends JMenuBar {
         myLoadSlot1 = new JMenuItem("Load 1");
         myLoadSlot2 = new JMenuItem("Load 2");
         myLoadSlot3 = new JMenuItem("Load 3");
+        myCheat = new JCheckBoxMenuItem("<- Cheats are OFF");
         mySingleton = theMaze;
         menuFraming();
     }
@@ -45,6 +48,7 @@ public class MazeMenu extends JMenuBar {
         myLoadSlot3.addActionListener(mAL);
         myNewGame.addActionListener(mAL);
         myExitGame.addActionListener(mAL);
+        myCheat.addActionListener(mAL);
 
         saveGame.add(mySaveSlot1);
         saveGame.add(mySaveSlot2);
@@ -59,6 +63,7 @@ public class MazeMenu extends JMenuBar {
         files.add(myNewGame);
         files.add(myExitGame);
         add(files);
+        add(myCheat);
     }
 
 
@@ -111,6 +116,16 @@ public class MazeMenu extends JMenuBar {
 
             if (theEvent.getSource() == myExitGame) {
                 System.exit(0);
+            }
+
+            if (theEvent.getSource() == myCheat) {
+                if (myCheat.getText().equals("<- Cheats are ON")) {
+                    myCheat.setText("<- Cheats are OFF");
+                    mySingleton.toggle();
+                } else {
+                    myCheat.setText("<- Cheats are ON");
+                    mySingleton.toggle();
+                }
             }
         }
     }

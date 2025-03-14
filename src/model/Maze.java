@@ -1,7 +1,5 @@
 package model;
 
-import Logging.LoggerManager;
-
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
@@ -12,9 +10,7 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 import java.util.Random;
 
 public class Maze implements IMaze {
@@ -56,6 +52,9 @@ public class Maze implements IMaze {
 
     /** The current nodes correctly solved, saves computation time */
     private final List<int[]> myTraversed;
+
+    /** Makes node solving the easy way **/
+    private boolean myCheats;
 
     /**
      * The connections that were cut off, kept in case a later implementation.
@@ -109,6 +108,10 @@ public class Maze implements IMaze {
         boardConnecting(myMazeBoard);
 
         myTimerInMS = 0;
+    }
+    @Override
+    public void toggle() {
+        myCheats = !myCheats;
     }
 
     @Override
@@ -173,6 +176,25 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(LOAD_GAME, myTraversed, myDisconnected);
     }
 
+    @Override
+    public void skillcheck(final boolean theResult) {
+        if (theResult) {
+            List<int[]> checkMe = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]].introLinks();
+
+            List<int[]> placeholder = new ArrayList<>(checkMe.stream().filter(a -> myMazeBoard[a[0]][a[1]].hasTraversed()).toList());
+
+            if (placeholder.size() == 1) {
+                currentTriviaRoom = placeholder.getFirst();
+            } else if (placeholder.size() > 1) {
+                int low = new Random().nextInt(placeholder.size());
+                currentTriviaRoom = placeholder.get(low);
+            }
+        } else {
+            lockPath(currentTriviaRoom);
+        }
+        myPCS.firePropertyChange("SKILLFIN", null, true);
+    }
+
 
     @Serial
     private Object readResolve() throws IOException, ClassNotFoundException {
@@ -213,12 +235,12 @@ public class Maze implements IMaze {
         String expectedAnswer = currentNode.getTriviaQuestion().getAnswer().trim();
         boolean correct = theUserAnswer.equalsIgnoreCase(expectedAnswer);
         scoreManager.updateScore(correct);
-        myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct);
-            if (correct) {
+        myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct || myCheats);
+            if (correct || myCheats) {
                 movePlayer(currentTriviaRoom);
                 playSound("dataBase/sounds/correct_answer.wav");
             } else {
-                lockPath(currentTriviaRoom);
+                //lockPath(currentTriviaRoom);
                 playSound("dataBase/sounds/wrong_answer.wav");
             }
     }
@@ -230,7 +252,6 @@ public class Maze implements IMaze {
 
     private void lockPath(int[] position) {
         connectionBreaker(myMazeBoard[position[0]][position[1]]);
-        //myMazeBoard[position[0]][position[1]].setLocked(true);
         myPCS.firePropertyChange("LOCK_ROOM", null, position);
     }
 
