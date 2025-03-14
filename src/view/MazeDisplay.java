@@ -67,7 +67,6 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         setJMenuBar(myFileTab);
 
         MAZE_BOARD.getScoreManager().addPropertyChangeListener(scoreDisplay);
-
     }
 
     private void addPropertyChangeListeners() {

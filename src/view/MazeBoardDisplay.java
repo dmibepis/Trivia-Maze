@@ -22,6 +22,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private static final Dimension DIMENSION = new Dimension(600,600);
 
+    private static final ImageIcon BACKGROUND_IMAGE
+            = new ImageIcon("resources\\background_images\\space_background_2.jpg");
+
     private final IMaze mySingleton;
 
     private JFrame myGameOverWindow;
@@ -52,11 +55,13 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     public MazeBoardDisplay(IMaze theSingleton) {
         super();
         mySingleton = theSingleton;
+        mySingleton.getScoreManager().addPropertyChangeListener(this);
 //        myMazeBoard = mySingleton.getMazeNodes();
         notifyListener();
         settingUpComponent();
         mouseDetector();
         myTraNodes.addAll(mySingleton.getTrav());
+
 
         mySlots = mySingleton.getDimension()*2 + 1;
         mySpacingX = DIMENSION.width / mySlots;
@@ -154,6 +159,10 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         }
     }
 
+    private void drawBackgroundImage(final Graphics theGraphics) {
+        theGraphics.drawImage(BACKGROUND_IMAGE.getImage(), 0, 0, getWidth(), getHeight(), this);
+    }
+
     @Override
     public void paintComponent(final Graphics theGraphics) {
         super.paintComponent(theGraphics);
@@ -161,10 +170,11 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         graphThis.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);
 
+        drawBackgroundImage(theGraphics);
+
         drawLinks(graphThis);
 
         drawNodes(graphThis);
-
     }
 
     @Override
@@ -218,6 +228,8 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         //added this to keep up to date with score but it doesn't seem to work.
         if ("SCORE_UPDATE".equals(propertyChangeEvent.getPropertyName())) {
             myScore = (int) propertyChangeEvent.getNewValue();
+            System.out.println(myScore);
+
         }
     }
     private void chooseActionType(final boolean theResult) {

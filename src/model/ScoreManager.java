@@ -2,8 +2,9 @@ package model;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.Serializable;
 
-public class ScoreManager {
+public class ScoreManager implements Serializable {
     private int score;
     private final PropertyChangeSupport pcs;
 
@@ -16,9 +17,9 @@ public class ScoreManager {
         pcs.addPropertyChangeListener(listener);
     }
 
-//    public int getScore() {
-//        return score;
-//    }
+    public int getScore() {
+        return score;
+    }
 
 
     public void updateScore(boolean correct) {

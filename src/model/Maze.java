@@ -38,9 +38,6 @@ public class Maze implements IMaze {
     /** Calls on the query model */
     private final QueryQA myQueryQA;
 
-    /** Holds the trivia questions. */
-    //private final Queue<ITriviaQuestion> myITriviaQuestionList = new LinkedList<>();
-
     /** Gives the exit to the maze via array */
     private int[] myExit;
 
@@ -207,6 +204,7 @@ public class Maze implements IMaze {
                 myMazeBoard[position[0]][position[1]].problemAttempts() == 0;
     }
 
+
     private void movePlayer(int[] position) {
         if (!validMoveRequest(position)) {
             return;
@@ -228,6 +226,7 @@ public class Maze implements IMaze {
             e.printStackTrace();
         }
     }
+
     @Override
     public void processTriviaAnswer(final String theUserAnswer) {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
