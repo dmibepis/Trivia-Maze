@@ -23,7 +23,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     private static final Dimension DIMENSION = new Dimension(600,600);
 
     private static final ImageIcon BACKGROUND_IMAGE
-            = new ImageIcon("resources\\background_images\\space_background_1.jpg");
+            = new ImageIcon("resources\\background_images\\space_background_2.jpg");
 
     private final IMaze mySingleton;
 
