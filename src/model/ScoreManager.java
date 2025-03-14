@@ -17,9 +17,9 @@ public class ScoreManager implements Serializable {
         pcs.addPropertyChangeListener(listener);
     }
 
-//    public int getScore() {
-//        return score;
-//    }
+    public int getScore() {
+        return score;
+    }
 
 
     public void updateScore(boolean correct) {

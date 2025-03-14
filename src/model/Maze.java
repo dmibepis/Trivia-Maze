@@ -178,6 +178,7 @@ public class Maze implements IMaze {
                 myMazeBoard[position[0]][position[1]].problemAttempts() == 0;
     }
 
+
     private void movePlayer(int[] position) {
         if (!validMoveRequest(position)) {
             return;
@@ -199,6 +200,7 @@ public class Maze implements IMaze {
             e.printStackTrace();
         }
     }
+
     @Override
     public void processTriviaAnswer(final String theUserAnswer) {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
