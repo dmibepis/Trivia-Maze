@@ -55,11 +55,13 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     public MazeBoardDisplay(IMaze theSingleton) {
         super();
         mySingleton = theSingleton;
+        mySingleton.getScoreManager().addPropertyChangeListener(this);
 //        myMazeBoard = mySingleton.getMazeNodes();
         notifyListener();
         settingUpComponent();
         mouseDetector();
         myTraNodes.addAll(mySingleton.getTrav());
+
 
         mySlots = mySingleton.getDimension()*2 + 1;
         mySpacingX = DIMENSION.width / mySlots;
@@ -226,6 +228,8 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         //added this to keep up to date with score but it doesn't seem to work.
         if ("SCORE_UPDATE".equals(propertyChangeEvent.getPropertyName())) {
             myScore = (int) propertyChangeEvent.getNewValue();
+            System.out.println(myScore);
+
         }
     }
     private void chooseActionType(final boolean theResult) {
