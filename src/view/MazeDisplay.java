@@ -1,10 +1,6 @@
 package view;
 
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.JMenuBar;
-import javax.swing.JLabel;
-import javax.swing.JButton;
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -16,6 +12,10 @@ import model.IMaze;
 import model.Maze;
 
 public class MazeDisplay extends JFrame implements PropertyChangeListener {
+
+    private static final int WIDTH = 600;
+
+    private static final int HEIGHT = 600;
 
     private JPanel myExternalMainPanel;
 
@@ -31,6 +31,8 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
     private CardLayout myShuffle = new CardLayout();
 
+    private JLayeredPane myLayeredPanel = new JLayeredPane();
+
     private static final IMaze MAZE_BOARD = Maze.getInstance();
 
     public MazeDisplay() {
@@ -44,8 +46,21 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         // adds the various view components to this frame.
         myExternalMainPanel = new JPanel(new BorderLayout());
 
+        // Original code to add the maze board to view.
+        /*JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
+        myExternalMainPanel.add(mazePanel, BorderLayout.WEST);*/
+
+
         JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
-        myExternalMainPanel.add(mazePanel, BorderLayout.WEST);
+        JPanel mazeBackgroundPanel = new MazeBoardDisplayBackground(MAZE_BOARD);
+        mazePanel.setBounds(0 , 0, WIDTH, HEIGHT);
+        mazePanel.setOpaque(false);
+        mazeBackgroundPanel.setBounds(0 , 0, WIDTH, HEIGHT);
+        myLayeredPanel.setPreferredSize(new Dimension(WIDTH, HEIGHT));
+        myLayeredPanel.add(mazeBackgroundPanel, JLayeredPane.DEFAULT_LAYER);
+        myLayeredPanel.add(mazePanel, JLayeredPane.PALETTE_LAYER);
+        myExternalMainPanel.add(myLayeredPanel, BorderLayout.WEST);
+
 
         //card panel movement
         JPanel barPanel = new BarLineSkillCheck(MAZE_BOARD);
