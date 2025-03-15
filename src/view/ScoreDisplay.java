@@ -3,6 +3,8 @@ package view;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.Timer;
+import javax.swing.OverlayLayout;
 import javax.swing.border.TitledBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -27,8 +29,12 @@ public class ScoreDisplay extends JPanel implements PropertyChangeListener {
 
     private static final int FONT_SIZE_SCORE_LABEL = 16;
 
-    private final JLabel myScoreLabel = new JLabel("0");
-    private final JPanel myContainScore = new JPanel();
+    // Main score label
+    private final JLabel myScoreLabel = new JLabel("0", JLabel.CENTER);
+    // Bonus label to show the +score
+    private final JLabel bonusLabel = new JLabel("", JLabel.CENTER);
+    // Overlay panel to stack the bonusLabel over the score label
+    private final JPanel overlayPanel = new JPanel();
 
     public ScoreDisplay() {
         super(new BorderLayout());
@@ -42,16 +48,30 @@ public class ScoreDisplay extends JPanel implements PropertyChangeListener {
     private void setupComponents() {
         myScoreLabel.setForeground(Color.WHITE);
         myScoreLabel.setFont(new Font(FONT_NAME, Font.BOLD, FONT_SIZE_SCORE_LABEL));
-        myContainScore.setBackground(Color.BLACK);
+        myScoreLabel.setAlignmentX(0.5f);
+        myScoreLabel.setAlignmentY(0.2f);
+
+        bonusLabel.setForeground(Color.GREEN);
+        bonusLabel.setFont(new Font(FONT_NAME, Font.BOLD, FONT_SIZE_SCORE_LABEL));
+        bonusLabel.setVisible(false);
+        bonusLabel.setAlignmentX(0.5f);
+        bonusLabel.setAlignmentY(0.2f);
+
+        overlayPanel.setLayout(new OverlayLayout(overlayPanel));
+        overlayPanel.setOpaque(false);
     }
 
     private void layoutComponents() {
-        myContainScore.add(myScoreLabel);
-        JPanel myPaddingPanel = new JPanel();
-        myPaddingPanel.setPreferredSize(new Dimension(WIDTH_OF_PADDED_PANEL, HEIGHT_OF_PADDED_PANEL));
-        myPaddingPanel.setBackground(Color.BLACK);
-        add(myPaddingPanel, BorderLayout.NORTH);
-        add(myContainScore, BorderLayout.CENTER);
+        overlayPanel.add(bonusLabel);
+        overlayPanel.add(myScoreLabel);
+        overlayPanel.setPreferredSize(new Dimension(WIDTH, HEIGHT));
+
+        JPanel paddingPanel = new JPanel();
+        paddingPanel.setPreferredSize(new Dimension(WIDTH_OF_PADDED_PANEL, HEIGHT_OF_PADDED_PANEL));
+        paddingPanel.setBackground(Color.BLACK);
+
+        add(paddingPanel, BorderLayout.NORTH);
+        add(overlayPanel, BorderLayout.CENTER);
     }
 
     private void makeBorder() {
@@ -68,9 +88,24 @@ public class ScoreDisplay extends JPanel implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         if ("SCORE_UPDATE".equals(evt.getPropertyName())) {
-            int score = (int) evt.getNewValue();
-            myScoreLabel.setText(String.valueOf(score));
-
+            int newScore = (int) evt.getNewValue();
+            int oldScore = (int) evt.getOldValue();
+            myScoreLabel.setText(String.valueOf(newScore));
+            int diff = newScore - oldScore;
+            if (diff > 0) {
+                // Hide the score label and show the bonus label
+                myScoreLabel.setVisible(false);
+                bonusLabel.setText("+" + diff);
+                bonusLabel.setVisible(true);
+                // Timer to revert the visibility after 1 second
+                Timer timer = new Timer(1000, e -> {
+                    bonusLabel.setVisible(false);
+                    myScoreLabel.setVisible(true);
+                });
+                timer.setRepeats(false);
+                timer.start();
+            }
         }
     }
+
 }
