@@ -234,8 +234,8 @@ public class Maze implements IMaze {
         long responseTime = System.currentTimeMillis() - currentRoomEntryTime;
         // 10 seconds max time
         final long maxTime = 10000;
-        if (correct) {
-            scoreManager.updateScore(correct, responseTime, maxTime);
+        if (correct || myCheats) {
+            scoreManager.updateScore(correct, responseTime, maxTime, myCheats);
         } else {
             scoreManager.updateScore(correct);
         }

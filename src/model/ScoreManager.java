@@ -32,9 +32,9 @@ public class ScoreManager implements Serializable {
         pcs.firePropertyChange("SCORE_UPDATE", oldScore, score);
     }
 
-    public void updateScore(boolean correct, long responseTime, long maxTime) {
+    public void updateScore(boolean correct, long responseTime, long maxTime, boolean myCheats) {
         int oldScore = score;
-        if (correct) {
+        if (correct || myCheats) {
             double timeBonus = 1 + ((maxTime - responseTime) / (double) maxTime);
             // Calculate points with bonus.
             int points = (int)(100 * timeBonus);
