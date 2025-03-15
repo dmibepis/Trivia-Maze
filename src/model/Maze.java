@@ -35,9 +35,6 @@ public class Maze implements IMaze {
     /** Keeps what is instantiated by default dimension or given value */
     private final int myMazeDimension;
 
-    /** Calls on the query model */
-    private final QueryQA myQueryQA;
-
     /** Gives the exit to the maze via array */
     private int[] myExit;
 
@@ -69,7 +66,6 @@ public class Maze implements IMaze {
     }
 
     public Maze(int theDimensions) {
-        myQueryQA = QueryQA.getInstance();
         myTraversed = new ArrayList<>();
         myDisconnected = new ArrayList<>();
         myMazeDimension = theDimensions;

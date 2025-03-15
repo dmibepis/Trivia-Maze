@@ -35,7 +35,6 @@ public class ScoreManager implements Serializable {
     public void updateScore(boolean correct, long responseTime, long maxTime) {
         int oldScore = score;
         if (correct) {
-            // Calculate bonus factor: if responseTime == 0, bonus = 2; if responseTime == maxTime, bonus = 1.
             double timeBonus = 1 + ((maxTime - responseTime) / (double) maxTime);
             // Calculate points with bonus.
             int points = (int)(100 * timeBonus);
