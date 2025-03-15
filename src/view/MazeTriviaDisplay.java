@@ -105,6 +105,17 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         optionC.setEnabled(false);
         optionD.setEnabled(false);
     }
+    private void enableAnswerControls() {
+        submitButton.setEnabled(true);
+        shortAnswerField.setEnabled(true);
+        trueRadio.setEnabled(true);
+        falseRadio.setEnabled(true);
+        optionA.setEnabled(true);
+        optionB.setEnabled(true);
+        optionC.setEnabled(true);
+        optionD.setEnabled(true);
+    }
+
     // Listen for "QUESTION_DISPLAY" event
     @Override
     public void propertyChange(PropertyChangeEvent theEvent) {
@@ -125,8 +136,6 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
                 feedbackLabel.setText("Wrong! Choose a different path.");
                 disableAnswerControls();
             }
-        } else if ("LOCK_ROOM".equals(theEvent.getPropertyName())) {
-
         }
     }
 
@@ -135,14 +144,7 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         trueFalsePanel.setVisible(false);
         multipleChoicePanel.setVisible(false);
 
-        submitButton.setEnabled(true);
-        shortAnswerField.setEnabled(true);
-        trueRadio.setEnabled(true);
-        falseRadio.setEnabled(true);
-        optionA.setEnabled(true);
-        optionB.setEnabled(true);
-        optionC.setEnabled(true);
-        optionD.setEnabled(true);
+        enableAnswerControls();
 
         String questionType = theQuestion.getQuestionType();
         String pureQuestion = theQuestion.getQuestion();
