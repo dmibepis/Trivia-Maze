@@ -1,7 +1,15 @@
 package view;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
+import javax.swing.JMenuBar;
+import javax.swing.JPanel;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
@@ -45,11 +53,6 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         myTriskiPanel = new JPanel(myShuffle);
         // adds the various view components to this frame.
         myExternalMainPanel = new JPanel(new BorderLayout());
-
-        // Original code to add the maze board to view.
-        /*JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
-        myExternalMainPanel.add(mazePanel, BorderLayout.WEST);*/
-
 
         JPanel mazePanel = new MazeBoardDisplay(MAZE_BOARD);
         JPanel mazeBackgroundPanel = new MazeBoardDisplayBackground(MAZE_BOARD);

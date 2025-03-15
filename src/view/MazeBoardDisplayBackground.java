@@ -14,8 +14,19 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Random;
 
-import static model.PropertyChangeController.*;
+import static model.PropertyChangeController.NEW_GAME;
+import static model.PropertyChangeController.TIMER_ADVANCED;
 
+
+/**
+ *  Is used for the default layer for the background
+ *  of the MazeBoardDisplay. This displays a background
+ *  image that also has other images on top moving up/down
+ *  randomly.
+ *
+ * @author Dylon Bernal
+ * @version 0.1
+ */
 public class MazeBoardDisplayBackground extends JPanel implements PropertyChangeListener {
 
     private static final ImageIcon BACKGROUND_IMAGE

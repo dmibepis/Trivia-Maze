@@ -25,7 +25,7 @@ public class Maze implements IMaze {
     private static final int DEFAULT_DIMENSION = 5;
 
     /** The instance of maze to be used as a singleton */
-    private static final IMaze USABLE_MAZE = new Maze();
+    private static final IMaze USABLE_MAZE = new Maze(3);
 
     private final ScoreManager scoreManager;
 
@@ -208,11 +208,17 @@ public class Maze implements IMaze {
         if (!validMoveRequest(position)) {
             return;
         }
+
         myMazeBoard[position[0]][position[1]] =
                 myMazeBoard[position[0]][position[1]].traversed();
         myTraversed.add(position);
         myPCS.firePropertyChange(SELECT_NODE, null, position);
+
+        if (myMazeBoard[myExit[0]][myExit[1]].hasTraversed()) {
+            myPCS.firePropertyChange(LOSEWIN, "WIN", false);
+        }
     }
+
     private void playSound(String soundFilePath) {
         try {
             AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(new File(soundFilePath));
@@ -237,13 +243,14 @@ public class Maze implements IMaze {
         scoreManager.updateScore(correct, responseTime, maxTime, myCheats);
 
         myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct || myCheats);
-            if (correct || myCheats) {
-                movePlayer(currentTriviaRoom);
-                playSound("dataBase/sounds/correct_answer.wav");
-            } else {
-                //lockPath(currentTriviaRoom);
-                playSound("dataBase/sounds/wrong_answer.wav");
-            }
+
+        if (correct || myCheats) {
+            movePlayer(currentTriviaRoom);
+            playSound("dataBase/sounds/correct_answer.wav");
+        } else {
+            //lockPath(currentTriviaRoom);
+            playSound("dataBase/sounds/wrong_answer.wav");
+        }
     }
 
     @Override
