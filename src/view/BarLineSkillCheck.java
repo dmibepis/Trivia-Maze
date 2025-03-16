@@ -108,7 +108,11 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
     }
 
     private boolean valid(){
-        return (myPosY <= ((double) DIMENSION.height /2)) && (myPosY + myBarSize >= ((double) DIMENSION.height /2));
+        double center = DIMENSION.height / 2.0;
+        double tolerance = 10.0;
+        double top = myPosY;
+        double bottom = myPosY + myBarSize;
+        return (top <= center + tolerance) && (bottom >= center - tolerance);
     }
 
     private void drawBar(Graphics2D theBar) {
@@ -168,7 +172,7 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
 
         final JPanel instructionPanel = new JPanel();
 
-        instructionPanel.add(new JLabel("Press space when the moving part enters!"));
+        instructionPanel.add(new JLabel("Press SPACE when the moving bar lines up with the arrow."));
 
         myStartWindow.add(displayPanel, BorderLayout.NORTH);
         myStartWindow.add(instructionPanel, BorderLayout.CENTER);
