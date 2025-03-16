@@ -22,6 +22,13 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private static final Dimension DIMENSION = new Dimension(600,600);
 
+    private static final ImageIcon DEATH_STAR
+            = new ImageIcon("resources\\star_wars_images\\death_star.png");
+
+    private static final double DEATH_STAR_INNER_CIRCLE_X = 85.0;
+
+    private static final double DEATH_STAR_INNER_CIRCLE_Y = 45.0;
+
     private final IMaze mySingleton;
 
     private JFrame myGameOverWindow;
@@ -36,8 +43,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private int[] myLivePos = new int[2];
 
-//    private Node[][] myMazeBoard;
-
     private final List<int[]> myTraNodes = new ArrayList<>();
 
     private final List<int[]> myDisCons = new ArrayList<>();
@@ -45,6 +50,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     final int mySlots;
     final int mySpacingX;
     final int mySpacingY;
+    final double myImageOffsetX;
+    final double myImageOffsetY;
+    final double myRadiusRatio;
 
 
 
@@ -53,7 +61,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         super();
         mySingleton = theSingleton;
         mySingleton.getScoreManager().addPropertyChangeListener(this);
-//        myMazeBoard = mySingleton.getMazeNodes();
         notifyListener();
         settingUpComponent();
         mouseDetector();
@@ -63,6 +70,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         mySlots = mySingleton.getDimension()*2 + 1;
         mySpacingX = DIMENSION.width / mySlots;
         mySpacingY = DIMENSION.height / mySlots;
+        myImageOffsetX = DEATH_STAR_INNER_CIRCLE_X/DEATH_STAR.getIconWidth();
+        myImageOffsetY = DEATH_STAR_INNER_CIRCLE_Y/DEATH_STAR.getIconHeight();
+        myRadiusRatio = 27.5/102.5;
     }
 
     private void settingUpComponent() {
@@ -86,8 +96,14 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         for (int i = 1; i < mySlots; i += 2) {
             for (int j = 1; j < mySlots; j += 2) {
                 //use the calculations from these when adjusting nodes since it was calculated by Y offset.
-                final Shape elipse = new Ellipse2D.Double(mySpacingX * j,
-                        mySpacingY * i - (mySpacingY/2), mySpacingX, mySpacingY);
+                the2D.drawImage(DEATH_STAR.getImage(),
+                        mySpacingX * j,
+                        mySpacingY * i - (mySpacingY/2),
+                        mySpacingX, mySpacingY, this);
+                final Shape elipse = new Ellipse2D.Double(((mySpacingX * j) + (myImageOffsetX * (double) mySpacingX)),
+                        ((mySpacingY * i) - ((double) mySpacingY /2) + (myImageOffsetY * (double) mySpacingY)),
+                        mySpacingX * myRadiusRatio - 2,
+                        mySpacingY * myRadiusRatio - 2);
                 the2D.setColor(Color.BLUE);
 
                 //colors the exit node differently.
@@ -133,8 +149,8 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
                 for (int[] within : nodesToConnect) {
                     final Shape line = new Line2D.Double(
-                            mySpacingX * j + mySpacingX/2, mySpacingY * i,
-                            mySpacingX * (within[0] * 2 + 1)+ mySpacingX/2, mySpacingY * (within[1] * 2 + 1));
+                            mySpacingX * j + (double) mySpacingX /2, mySpacingY * i,
+                            mySpacingX * (within[0] * 2 + 1)+ (double) mySpacingX /2, mySpacingY * (within[1] * 2 + 1));
                     theLinkage.setColor(Color.BLUE);
                     if (mySingleton.linkExists(new int[]{j/2, i/2}, new int[]{within[0], within[1]})) {
                         theLinkage.setColor(Color.GREEN);
@@ -148,8 +164,8 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
         for (int[] within : myDisCons) {
             final Shape line = new Line2D.Double(
-                    mySpacingX * (within[0] * 2 + 1) + mySpacingX/2, mySpacingY * (within[1] * 2 + 1),
-                    mySpacingX * (within[2] * 2 + 1)+ mySpacingX/2, mySpacingY * (within[3] * 2 + 1));
+                    mySpacingX * (within[0] * 2 + 1) + (double) mySpacingX/2, mySpacingY * (within[1] * 2 + 1),
+                    mySpacingX * (within[2] * 2 + 1)+ (double) mySpacingX/2, mySpacingY * (within[3] * 2 + 1));
             theLinkage.setColor(Color.RED);
             theLinkage.fill(line);
             theLinkage.draw(line);
@@ -174,13 +190,10 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
             case VALID_NODE:
                 movable = (boolean) propertyChangeEvent.getNewValue();
                 repaint();
-//                repaintNode(myLivePos[0], myLivePos[1]);
                 break;
             case SELECT_NODE:
                 myTraNodes.add((int[]) propertyChangeEvent.getNewValue());
                 repaint();
-//                repaintNode(myTraNodes.getLast()[0],
-//                        myTraNodes.getLast()[1]);
                 break;
             case NEW_GAME:
                 myTraNodes.clear();

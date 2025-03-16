@@ -152,7 +152,7 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
         }
 
         myStartWindow = new JFrame();
-        myStartWindow.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        myStartWindow.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 
         final LauncherActionListener lAL = new LauncherActionListener();
         final JPanel displayPanel = new JPanel();
