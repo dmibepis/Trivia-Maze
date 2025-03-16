@@ -27,7 +27,7 @@ public class Maze implements IMaze {
     /** The instance of maze to be used as a singleton */
     private static final IMaze USABLE_MAZE = new Maze(3);
 
-    private final ScoreManager scoreManager;
+    private final ScoreManager myScoreManager;
 
     /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
@@ -58,9 +58,10 @@ public class Maze implements IMaze {
 
     /** Holds the elapsed time for this maze. */
     private long myTimerInMS;
-    /** Time to track when a room is entered */
 
-    private long currentRoomEntryTime;
+    /** Time to track when a room is entered */
+    private long myCurrentRoomEntryTime;
+
     public Maze() {
         this(DEFAULT_DIMENSION);
     }
@@ -71,7 +72,7 @@ public class Maze implements IMaze {
         myMazeDimension = theDimensions;
         myPCS = new PropertyChangeSupport(this);
         myMazeBoard = boardCreation();
-        scoreManager = new ScoreManager();
+        myScoreManager = new ScoreManager();
 
     }
 
@@ -79,8 +80,9 @@ public class Maze implements IMaze {
         return USABLE_MAZE;
     }
 
+    @Override
     public ScoreManager getScoreManager() {
-        return scoreManager;
+        return myScoreManager;
     }
 
     @Override
@@ -97,7 +99,7 @@ public class Maze implements IMaze {
         }
 
         currentTriviaRoom = null;
-        scoreManager.resetScore();
+        myScoreManager.resetScore();
         boardEntraceNExit(myMazeBoard);
 
         boardConnecting(myMazeBoard);
@@ -154,7 +156,7 @@ public class Maze implements IMaze {
         }
         if (isTriviaRequired(theDestination)) {
             currentTriviaRoom = theDestination;
-            currentRoomEntryTime = System.currentTimeMillis();
+            myCurrentRoomEntryTime = System.currentTimeMillis();
             myPCS.firePropertyChange("QUESTION_DISPLAY", null, theDestination);
         } else {
             movePlayer(theDestination);
@@ -237,10 +239,10 @@ public class Maze implements IMaze {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
         String expectedAnswer = currentNode.getTriviaQuestion().getAnswer().trim();
         boolean correct = theUserAnswer.equalsIgnoreCase(expectedAnswer);
-        long responseTime = System.currentTimeMillis() - currentRoomEntryTime;
+        long responseTime = System.currentTimeMillis() - myCurrentRoomEntryTime;
         // 10 seconds max time
         final long maxTime = 10000;
-        scoreManager.updateScore(correct, responseTime, maxTime, myCheats);
+        myScoreManager.updateScore(correct, responseTime, maxTime, myCheats);
 
         myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct || myCheats);
 
@@ -270,6 +272,7 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(VALID_NODE, null, validity);
     }
 
+    @Override
     public void advanceTime() {
         final short increment = 14;
         myTimerInMS += increment;
