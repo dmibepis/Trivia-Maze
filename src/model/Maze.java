@@ -89,6 +89,8 @@ public class Maze implements IMaze {
 
         myTraversed.clear();
 
+        myDisconnected.clear();
+
         for (Node[] receive : myMazeBoard) {
             for (Node input : receive) {
                 int[] hold = input.curPos();
@@ -359,6 +361,7 @@ public class Maze implements IMaze {
     private void serializeInstance(String theFileName) {
         try {
             FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
+            file.flush();
             ObjectOutputStream toSave = new ObjectOutputStream(file);
 
             toSave.writeObject(getInstance());
