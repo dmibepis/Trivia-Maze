@@ -25,6 +25,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     private static final ImageIcon DEATH_STAR
             = new ImageIcon("resources\\star_wars_images\\death_star.png");
 
+    private static final ImageIcon NIAN_BEAN
+            = new ImageIcon("resources\\star_wars_images\\nian_bean.gif");
+
     private static final double DEATH_STAR_INNER_CIRCLE_X = 85.0;
 
     private static final double DEATH_STAR_INNER_CIRCLE_Y = 45.0;
@@ -51,6 +54,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     final double myImageOffsetX;
     final double myImageOffsetY;
     final double myRadiusRatio;
+    final double myIconRatio;
 
 
 
@@ -71,6 +75,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         myImageOffsetX = DEATH_STAR_INNER_CIRCLE_X/DEATH_STAR.getIconWidth();
         myImageOffsetY = DEATH_STAR_INNER_CIRCLE_Y/DEATH_STAR.getIconHeight();
         myRadiusRatio = 27.5/102.5;
+        myIconRatio = .75;
     }
 
     private void settingUpComponent() {
@@ -116,12 +121,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     }
                 }
 
-                //colors the current node differently.
-                if (curPos != null) {
-                    if (curPos[0] == j/2 && curPos[1] == i/2) {
-                        the2D.setColor(Color.ORANGE);
-                    }
-                }
 
                 //colors the current node hovered over and if it can be traversed.
                 if (mouseIn && j/2 == myLivePos[0] && i/2 == myLivePos[1]) {
@@ -129,6 +128,17 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                         the2D.setColor(Color.YELLOW);
                     } else {
                         the2D.setColor(Color.RED);
+                    }
+                }
+
+                //colors the current node differently.
+                if (curPos != null) {
+                    if (curPos[0] == j/2 && curPos[1] == i/2) {
+                        the2D.drawImage(NIAN_BEAN.getImage(),
+                                mySpacingX * j + (int) ((mySpacingX * myIconRatio)/5),
+                                mySpacingY * i - (mySpacingY/2) + (int) ((mySpacingX * myIconRatio)/5),
+                                (int) (mySpacingX * myIconRatio),
+                                (int) (mySpacingY * myIconRatio), this);
                     }
                 }
 
