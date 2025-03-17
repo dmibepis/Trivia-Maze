@@ -1,7 +1,6 @@
 package view;
 
 import model.IMaze;
-
 import javax.swing.*;
 import javax.swing.event.MouseInputAdapter;
 import java.awt.*;
