@@ -91,6 +91,8 @@ public class Maze implements IMaze {
 
         myTraversed.clear();
 
+        myDisconnected.clear();
+
         for (Node[] receive : myMazeBoard) {
             for (Node input : receive) {
                 int[] hold = input.curPos();
@@ -230,7 +232,7 @@ public class Maze implements IMaze {
             gainControl.setValue(-10.0f);
             clip.start();
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("Audio Issue");
         }
     }
 
@@ -362,6 +364,7 @@ public class Maze implements IMaze {
     private void serializeInstance(String theFileName) {
         try {
             FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
+            file.flush();
             ObjectOutputStream toSave = new ObjectOutputStream(file);
 
             toSave.writeObject(getInstance());
@@ -442,13 +445,8 @@ public class Maze implements IMaze {
     }
 
     private boolean linkageCheck(int[] theNode1, int[] theNode2) {
-        boolean hold = false;
-        if (myMazeBoard[theNode1[0]][theNode1[1]].hasTraversed() &&
-                myMazeBoard[theNode2[0]][theNode2[1]].hasTraversed()) {
-            hold = true;
-        }
-
-        return hold;
+        return myMazeBoard[theNode1[0]][theNode1[1]].hasTraversed() &&
+                myMazeBoard[theNode2[0]][theNode2[1]].hasTraversed();
     }
 
     private void connectionBreaker(Node theAttemptedNode) {

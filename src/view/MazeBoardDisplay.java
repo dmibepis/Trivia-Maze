@@ -25,6 +25,9 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     private static final ImageIcon DEATH_STAR
             = new ImageIcon("resources\\star_wars_images\\death_star.png");
 
+    private static final ImageIcon NIAN_BEAN
+            = new ImageIcon("resources\\star_wars_images\\nian_bean.gif");
+
     private static final double DEATH_STAR_INNER_CIRCLE_X = 85.0;
 
     private static final double DEATH_STAR_INNER_CIRCLE_Y = 45.0;
@@ -34,8 +37,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     private JFrame myGameOverWindow;
 
     private JButton myNewGameButton, myExitGameButton;
-
-    private int myScore;
 
     private boolean mouseIn;
 
@@ -53,6 +54,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
     final double myImageOffsetX;
     final double myImageOffsetY;
     final double myRadiusRatio;
+    final double myIconRatio;
 
 
 
@@ -73,6 +75,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         myImageOffsetX = DEATH_STAR_INNER_CIRCLE_X/DEATH_STAR.getIconWidth();
         myImageOffsetY = DEATH_STAR_INNER_CIRCLE_Y/DEATH_STAR.getIconHeight();
         myRadiusRatio = 27.5/102.5;
+        myIconRatio = .75;
     }
 
     private void settingUpComponent() {
@@ -118,12 +121,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     }
                 }
 
-                //colors the current node differently.
-                if (curPos != null) {
-                    if (curPos[0] == j/2 && curPos[1] == i/2) {
-                        the2D.setColor(Color.ORANGE);
-                    }
-                }
 
                 //colors the current node hovered over and if it can be traversed.
                 if (mouseIn && j/2 == myLivePos[0] && i/2 == myLivePos[1]) {
@@ -131,6 +128,17 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                         the2D.setColor(Color.YELLOW);
                     } else {
                         the2D.setColor(Color.RED);
+                    }
+                }
+
+                //colors the current node differently.
+                if (curPos != null) {
+                    if (curPos[0] == j/2 && curPos[1] == i/2) {
+                        the2D.drawImage(NIAN_BEAN.getImage(),
+                                mySpacingX * j + (int) ((mySpacingX * myIconRatio)/5),
+                                mySpacingY * i - (mySpacingY/2) + (int) ((mySpacingX * myIconRatio)/5),
+                                (int) (mySpacingX * myIconRatio),
+                                (int) (mySpacingY * myIconRatio), this);
                     }
                 }
 
@@ -229,12 +237,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     }
                 }
         }
-        //added this to keep up to date with score but it doesn't seem to work.
-        if ("SCORE_UPDATE".equals(propertyChangeEvent.getPropertyName())) {
-            myScore = (int) propertyChangeEvent.getNewValue();
-            System.out.println(myScore);
-
-        }
     }
     private void chooseActionType(final boolean theResult) {
         myGameOverWindow = new JFrame();
@@ -258,9 +260,12 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         insidePanel.add(myNewGameButton, BorderLayout.WEST);
         insidePanel.add(myExitGameButton, BorderLayout.EAST);
 
-        final JPanel scorePanel = new JPanel();
+        final JPanel scorePanel = new JPanel(new GridLayout(3, 1));
 
-        scorePanel.add(new JLabel("Your final score was: " + myScore));
+        scorePanel.add(new JLabel("Your final score was: " + mySingleton.getScoreManager().getScore(), SwingConstants.CENTER));
+        scorePanel.add(new JLabel("Max Streak: " + mySingleton.getScoreManager().getMaxStreak(), SwingConstants.CENTER));
+        long totalTimeMs = mySingleton.getTime();
+        scorePanel.add(new JLabel(String.format("Total Time: %d.%03d s", totalTimeMs / 1000, totalTimeMs % 1000), SwingConstants.CENTER));
 
         myGameOverWindow.add(displayPanel, BorderLayout.NORTH);
         myGameOverWindow.add(scorePanel, BorderLayout.CENTER);

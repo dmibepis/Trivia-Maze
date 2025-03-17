@@ -38,6 +38,8 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
 
     private boolean myKey;
 
+    private boolean myOnceFlag;
+
     private int lives;
 
     public BarLineSkillCheck(IMaze theSingleton) {
@@ -70,6 +72,7 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
     }
 
     private void beginAni() {
+        myOnceFlag = true;
         lives = 3;
         myPosY = 75.0;
         myVelocity = 5;
@@ -100,7 +103,9 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
             bounce();
         }
         if (lives == 0) {
-            mySingleton.skillcheck(false);
+            if (myOnceFlag) {
+                mySingleton.skillcheck(false);
+            }
             myKey = false;
         }
 
@@ -108,7 +113,11 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
     }
 
     private boolean valid(){
-        return (myPosY <= ((double) DIMENSION.height /2)) && (myPosY + myBarSize >= ((double) DIMENSION.height /2));
+        double center = DIMENSION.height / 2.0;
+        double tolerance = 10.0;
+        double top = myPosY;
+        double bottom = myPosY + myBarSize;
+        return (top <= center + tolerance) && (bottom >= center - tolerance);
     }
 
     private void drawBar(Graphics2D theBar) {
@@ -168,7 +177,7 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
 
         final JPanel instructionPanel = new JPanel();
 
-        instructionPanel.add(new JLabel("Press space when the moving part enters!"));
+        instructionPanel.add(new JLabel("Press SPACE when the moving bar lines up with the arrow."));
 
         myStartWindow.add(displayPanel, BorderLayout.NORTH);
         myStartWindow.add(instructionPanel, BorderLayout.CENTER);
@@ -217,8 +226,9 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
             //32 is space on the java table
             // refer to https://stackoverflow.com/questions/15313469/java-keyboard-keycodes-list
             if (key == KeyEvent.VK_SPACE) {
-                if (valid()) {
+                if (valid() && myOnceFlag) {
                     mySingleton.skillcheck(true);
+                    myOnceFlag = false;
                     repaint();
                 }
             }
