@@ -58,20 +58,22 @@ public class Maze implements IMaze {
 
     /** Holds the elapsed time for this maze. */
     private long myTimerInMS;
-    /** Time to track when a room is entered */
 
-    private long currentRoomEntryTime;
+    /** Time to track when a room is entered */
+    private long myCurrentRoomEntryTime;
+
+
     public Maze() {
         this(DEFAULT_DIMENSION);
     }
 
     public Maze(int theDimensions) {
+        myPCS = new PropertyChangeSupport(this);
         myTraversed = new ArrayList<>();
         myDisconnected = new ArrayList<>();
         myMazeDimension = theDimensions;
-        myPCS = new PropertyChangeSupport(this);
-        myMazeBoard = boardCreation();
         scoreManager = new ScoreManager();
+        myMazeBoard = boardCreation();
 
     }
 
@@ -154,7 +156,7 @@ public class Maze implements IMaze {
         }
         if (isTriviaRequired(theDestination)) {
             currentTriviaRoom = theDestination;
-            currentRoomEntryTime = System.currentTimeMillis();
+            myCurrentRoomEntryTime = System.currentTimeMillis();
             myPCS.firePropertyChange("QUESTION_DISPLAY", null, theDestination);
         } else {
             movePlayer(theDestination);
@@ -237,7 +239,7 @@ public class Maze implements IMaze {
         Node currentNode = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]];
         String expectedAnswer = currentNode.getTriviaQuestion().getAnswer().trim();
         boolean correct = theUserAnswer.equalsIgnoreCase(expectedAnswer);
-        long responseTime = System.currentTimeMillis() - currentRoomEntryTime;
+        long responseTime = System.currentTimeMillis() - myCurrentRoomEntryTime;
         // 10 seconds max time
         final long maxTime = 10000;
         scoreManager.updateScore(correct, responseTime, maxTime, myCheats);
