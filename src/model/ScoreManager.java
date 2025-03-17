@@ -5,56 +5,56 @@ import java.beans.PropertyChangeSupport;
 import java.io.Serializable;
 
 public class ScoreManager implements Serializable {
-    private int SCORE;
-    private int STREAK;
-    private int MAX_STREAK;
-    private final PropertyChangeSupport pcs;
+    private int myScore;
+    private int myStreak;
+    private int myMaxStreak;
+    private final PropertyChangeSupport myPCS;
 
     public ScoreManager() {
-        pcs = new PropertyChangeSupport(this);
+        myPCS = new PropertyChangeSupport(this);
         resetScore();
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
-        pcs.addPropertyChangeListener(listener);
+        myPCS.addPropertyChangeListener(listener);
     }
 
     public int getScore() {
-        return SCORE;
+        return myScore;
     }
-    public int getMaxStreak() { return MAX_STREAK; }
+    public int getMaxStreak() { return myMaxStreak; }
 
 
     public void updateScore(boolean correct, long responseTime, long maxTime, boolean myCheats) {
-        int oldScore = SCORE;
+        int oldScore = myScore;
         if (correct || myCheats) {
-            STREAK++;
-            if (STREAK > MAX_STREAK) {
-                MAX_STREAK = STREAK;
+            myStreak++;
+            if (myStreak > myMaxStreak) {
+                myMaxStreak = myStreak;
             }
             double timeBonus = 1 + ((maxTime - responseTime) / (double) maxTime);
             // Calculate points with bonus.
-            int streakBonus = 10 * STREAK;
+            int streakBonus = 10 * myStreak;
             int points = (int)(100 * timeBonus) + streakBonus;
-            SCORE += points;
+            myScore += points;
         } else {
-            STREAK = 0;
+            myStreak = 0;
         }
-        pcs.firePropertyChange("SCORE_UPDATE", oldScore, SCORE);
+        myPCS.firePropertyChange("SCORE_UPDATE", oldScore, myScore);
     }
 
     public void finishMaze() {
-        int oldScore = SCORE;
-        SCORE += 500;
-        pcs.firePropertyChange("SCORE_UPDATE", oldScore, SCORE);
+        int oldScore = myScore;
+        myScore += 500;
+        myPCS.firePropertyChange("SCORE_UPDATE", oldScore, myScore);
     }
 
     // Resets the score.
     public void resetScore() {
-        int oldScore = SCORE;
-        SCORE = 0;
-        STREAK = 0;
-        MAX_STREAK = 0;
-        pcs.firePropertyChange("SCORE_UPDATE", oldScore, SCORE);
+        int oldScore = myScore;
+        myScore = 0;
+        myStreak = 0;
+        myMaxStreak = 0;
+        myPCS.firePropertyChange("SCORE_UPDATE", oldScore, myScore);
     }
 }
