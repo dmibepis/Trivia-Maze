@@ -12,53 +12,76 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import static model.PropertyChangeController.*;
 
+/**
+ * This class is responsible for rendering the maze board display
+ * and handling all graphics and user interactions related to the maze game.
+ * It extends JPanel and implements PropertyChangeListener.
+ *
+ * @author Eric Ryu, David Miller, Dylon Bernal
+ * @version 0.1
+ */
 public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
-
+    /** The overall dimensions of the maze board display. */
     private static final Dimension DIMENSION = new Dimension(600,600);
 
+    /** Icon representing the Death Star image used for room rendering. */
     private static final ImageIcon DEATH_STAR
             = new ImageIcon("resources\\star_wars_images\\death_star.png");
 
+    /** X-coordinate of Death Star image. */
+    private static final double DEATH_STAR_INNER_CIRCLE_X = 85.0;
+
+    /** Y-coordinate of Death Star image. */
+    private static final double DEATH_STAR_INNER_CIRCLE_Y = 45.0;
+
+    /** Icon representing the Nian Bean used for the current room indicator. */
     private static final ImageIcon NIAN_BEAN
             = new ImageIcon("resources\\star_wars_images\\nian_bean.gif");
 
-    private static final double DEATH_STAR_INNER_CIRCLE_X = 85.0;
-
-    private static final double DEATH_STAR_INNER_CIRCLE_Y = 45.0;
-
+    /** Singleton instance of the maze model. */
     private final IMaze mySingleton;
-
-    private JFrame myGameOverWindow;
-
-    private JButton myNewGameButton, myExitGameButton;
-
-    private boolean mouseIn;
-
-    private boolean movable;
-
-    private int[] myLivePos = new int[2];
-
-    private final List<int[]> myTraNodes = new ArrayList<>();
-
+    /** List of traversed nodes' coordinates. */
+    private final List<int[]> myTraversedNodes = new ArrayList<>();
+    /** List of disconnected links coordinates. */
     private final List<int[]> myDisCons = new ArrayList<>();
 
-    final int mySlots;
-    final int mySpacingX;
-    final int mySpacingY;
-    final double myImageOffsetX;
-    final double myImageOffsetY;
-    final double myRadiusRatio;
-    final double myIconRatio;
+    /** Total number of slots (rooms) in the maze grid. */
+    private final int mySlots;
+    /** Horizontal spacing between rooms. */
+    private final int mySpacingX;
+    /** Vertical spacing between rooms. */
+    private final int mySpacingY;
+    /** Horizontal offset for Death Star Image. */
+    private final double myImageOffsetX;
+    /** Vertical offset for Death Star Image. */
+    private final double myImageOffsetY;
+    /** Ratio to scale the room. */
+    private final double myRadiusRatio;
+    /** Ratio to scale the icon. */
+    private final double myIconRatio;
+
+    /** The live position coordinates of the mouse. */
+    private int[] myLivePos = new int[2];
+    /** The game over window. */
+    private JFrame myGameOverWindow;
+    /** Button for starting a new game from the game over window. */
+    private JButton myNewGameButton, myExitGameButton;
+    /** True if the mouse is currently within a valid room area. */
+    private boolean mouseIn;
+    /** True if the current room is valid for navigation. */
+    private boolean movable;
 
 
-
-
+    /**
+     * Constructs a MazeBoardDisplayInstance
+     * Initializes Maze Board and sets up required components.
+     * @param theSingleton singleton instance of IMaze.
+     */
     public MazeBoardDisplay(IMaze theSingleton) {
         super();
         mySingleton = theSingleton;
@@ -66,9 +89,7 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         notifyListener();
         settingUpComponent();
         mouseDetector();
-        myTraNodes.addAll(mySingleton.getTrav());
-
-
+        myTraversedNodes.addAll(mySingleton.getTrav());
         mySlots = mySingleton.getDimension()*2 + 1;
         mySpacingX = DIMENSION.width / mySlots;
         mySpacingY = DIMENSION.height / mySlots;
@@ -78,21 +99,88 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         myIconRatio = .75;
     }
 
+    /**
+     * Configures the display (setting its background color and size).
+     */
     private void settingUpComponent() {
         setBackground(Color.LIGHT_GRAY);
         setPreferredSize(DIMENSION);
     }
 
+    /**
+     * Registers this display as a PropertyChangeListener for the maze's property changes.
+     */
     private void notifyListener() {
         mySingleton.addPropertyChangeListener(this);
     }
 
+    /**
+     * Listens to property changes in the maze model and updates the display accordingly.
+     *
+     * @param propertyChangeEvent the event containing details of the property change.
+     */
+    @Override
+    public void propertyChange(PropertyChangeEvent propertyChangeEvent) {
+        switch (propertyChangeEvent.getPropertyName()) {
+            case VALID_NODE:
+                movable = (boolean) propertyChangeEvent.getNewValue();
+                repaint();
+                break;
+            case SELECT_NODE:
+                myTraversedNodes.add((int[]) propertyChangeEvent.getNewValue());
+                repaint();
+                break;
+            case NEW_GAME:
+                myTraversedNodes.clear();
+                myDisCons.clear();
+                repaint();
+                break;
+            case LOAD_GAME:
+                myTraversedNodes.clear();
+                ArrayList<?> check = (ArrayList<?>) propertyChangeEvent.getOldValue();
+                for (int i = 0; i <= check.size() - 1; i++) {
+                    final int[] we = (int[]) check.get(i);
+                    myTraversedNodes.add(we);
+                }
+                myDisCons.clear();
+                ArrayList<?> check1 = (ArrayList<?>) propertyChangeEvent.getNewValue();
+                for (int i = 0; i <= check1.size() - 1; i++) {
+                    final int[] we = (int[]) check1.get(i);
+                    myDisCons.add(we);
+                }
+                repaint();
+                break;
+            case CUT_CONNECTION:
+                myDisCons.add((int[]) propertyChangeEvent.getNewValue());
+                repaint();
+                break;
+            case LOSEWIN:
+                //replace this once we get a more robust way of telling the user they lost
+                if ((boolean) propertyChangeEvent.getNewValue()) {
+                    chooseActionType(true);
+                } else if (propertyChangeEvent.getOldValue() != null) {
+                    if (propertyChangeEvent.getOldValue().equals("WIN")) {
+                        chooseActionType(false);
+                    }
+                }
+        }
+    }
+
+    /**
+     * Attaches mouse listeners for detecting mouse movements and clicks.
+     */
     private void mouseDetector() {
         final MouseInputAdapter mouse = new localPanelMouse();
         addMouseListener(mouse);
         addMouseMotionListener(mouse);
     }
 
+    /**
+     * Draws all nodes in the maze grid, coloring certain nodes
+     * (traversed, exit, or current node) differently.
+     *
+     * @param the2D the Graphics2D instance used for drawing.
+     */
     private void drawNodes(Graphics2D the2D) {
         int[] exitNode = mySingleton.getExit();
         int[] curPos = mySingleton.getCurrentRoom();
@@ -113,15 +201,12 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 if (exitNode[0] == j/2 && exitNode[1] == i/2) {
                     the2D.setColor(Color.RED);
                 }
-
                 //colors the traversed nodes differently.
-                for (int[] within : myTraNodes) {
+                for (int[] within : myTraversedNodes) {
                     if (within[0] == j/2 && within[1] == i/2) {
                         the2D.setColor(Color.GREEN);
                     }
                 }
-
-
                 //colors the current node hovered over and if it can be traversed.
                 if (mouseIn && j/2 == myLivePos[0] && i/2 == myLivePos[1]) {
                     if (movable) {
@@ -130,7 +215,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                         the2D.setColor(Color.RED);
                     }
                 }
-
                 //colors the current node differently.
                 if (curPos != null) {
                     if (curPos[0] == j/2 && curPos[1] == i/2) {
@@ -141,13 +225,17 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                                 (int) (mySpacingY * myIconRatio), this);
                     }
                 }
-
                 the2D.fill(elipse);
                 the2D.draw(elipse);
             }
         }
     }
 
+    /**
+     * Draws links (connections) between nodes in the maze grid.
+     *
+     * @param theLinkage the Graphics2D instance used for drawing lines.
+     */
     private void drawLinks(Graphics2D theLinkage) {
         for (int i = 1; i < mySlots; i += 2) {
             for (int j = 1; j < mySlots; j += 2) {
@@ -169,7 +257,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                 }
             }
         }
-
         for (int[] within : myDisCons) {
             final Shape line = new Line2D.Double(
                     mySpacingX * (within[0] * 2 + 1) + (double) mySpacingX/2, mySpacingY * (within[1] * 2 + 1),
@@ -180,64 +267,27 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Overrides the paintComponent method to draw the maze
+     * including nodes and their connections (links).
+     *
+     * @param theGraphics the Graphics object for rendering.
+     */
     @Override
     public void paintComponent(final Graphics theGraphics) {
         super.paintComponent(theGraphics);
         final Graphics2D graphThis = (Graphics2D) theGraphics;
         graphThis.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);
-
         drawLinks(graphThis);
-
         drawNodes(graphThis);
     }
 
-    @Override
-    public void propertyChange(PropertyChangeEvent propertyChangeEvent) {
-        switch (propertyChangeEvent.getPropertyName()) {
-            case VALID_NODE:
-                movable = (boolean) propertyChangeEvent.getNewValue();
-                repaint();
-                break;
-            case SELECT_NODE:
-                myTraNodes.add((int[]) propertyChangeEvent.getNewValue());
-                repaint();
-                break;
-            case NEW_GAME:
-                myTraNodes.clear();
-                myDisCons.clear();
-                repaint();
-                break;
-            case LOAD_GAME:
-                myTraNodes.clear();
-                ArrayList<?> check = (ArrayList<?>) propertyChangeEvent.getOldValue();
-                for (int i = 0; i <= check.size() - 1; i++) {
-                    final int[] we = (int[]) check.get(i);
-                    myTraNodes.add(we);
-                }
-                myDisCons.clear();
-                ArrayList<?> check1 = (ArrayList<?>) propertyChangeEvent.getNewValue();
-                for (int i = 0; i <= check1.size() - 1; i++) {
-                    final int[] we = (int[]) check1.get(i);
-                    myDisCons.add(we);
-                }
-                repaint();
-                break;
-            case CUT_CONNECTION:
-                myDisCons.add((int[]) propertyChangeEvent.getNewValue());
-                repaint();
-                break;
-            case LOSEWIN:
-                //replace this once we get a more robust way of telling the user they lost
-                if ((boolean) propertyChangeEvent.getNewValue()) {
-                    chooseActionType(true);
-                } else if (propertyChangeEvent.getOldValue() != null) {
-                    if (((String) propertyChangeEvent.getOldValue()).equals("WIN")) {
-                        chooseActionType(false);
-                    }
-                }
-        }
-    }
+    /**
+     * Displays the game over window with final stats and options to start a new game or exit.
+     *
+     * @param theResult true if the game is lost, false if won
+     */
     private void chooseActionType(final boolean theResult) {
         myGameOverWindow = new JFrame();
         myGameOverWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -278,6 +328,10 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         myGameOverWindow.setLocationRelativeTo(null);
     }
 
+    /**
+     * An ActionListener for the game over window's buttons.
+     * Handles starting a new game or exiting the game.
+     */
     private final class LauncherActionListener implements ActionListener {
 
         /**
@@ -298,8 +352,18 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
             }
         }
     }
+
+    /**
+     * A MouseInputAdapter that handles mouse clicks and mouse movements on the maze board.
+     */
     private class localPanelMouse extends MouseInputAdapter {
 
+        /**
+         * Handles mouse click events on the maze board.
+         * Determines which room was clicked and notifies the maze to process movement.
+         *
+         * @param theEvent the mouse event containing click coordinates
+         */
         @Override
         public void mouseClicked(final MouseEvent theEvent) {
             //note the logic for x is different from y
@@ -319,6 +383,11 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
             repaint();
         }
 
+        /**
+         * Handles mouse movement events over the maze board.
+         *
+         * @param theEvent the mouse event.
+         */
         @Override
         public void mouseMoved(final MouseEvent theEvent) {
             mouseIn = false;
