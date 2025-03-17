@@ -35,8 +35,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
 
     private JButton myNewGameButton, myExitGameButton;
 
-    private int myScore;
-
     private boolean mouseIn;
 
     private boolean movable;
@@ -229,12 +227,6 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
                     }
                 }
         }
-        //added this to keep up to date with score but it doesn't seem to work.
-        if ("SCORE_UPDATE".equals(propertyChangeEvent.getPropertyName())) {
-            myScore = (int) propertyChangeEvent.getNewValue();
-            System.out.println(myScore);
-
-        }
     }
     private void chooseActionType(final boolean theResult) {
         myGameOverWindow = new JFrame();
@@ -258,9 +250,12 @@ public class MazeBoardDisplay extends JPanel implements PropertyChangeListener {
         insidePanel.add(myNewGameButton, BorderLayout.WEST);
         insidePanel.add(myExitGameButton, BorderLayout.EAST);
 
-        final JPanel scorePanel = new JPanel();
+        final JPanel scorePanel = new JPanel(new GridLayout(3, 1));
 
-        scorePanel.add(new JLabel("Your final score was: " + myScore));
+        scorePanel.add(new JLabel("Your final score was: " + mySingleton.getScoreManager().getScore(), SwingConstants.CENTER));
+        scorePanel.add(new JLabel("Max Streak: " + mySingleton.getScoreManager().getMaxStreak(), SwingConstants.CENTER));
+        long totalTimeMs = mySingleton.getTime();
+        scorePanel.add(new JLabel(String.format("Total Time: %d.%03d s", totalTimeMs / 1000, totalTimeMs % 1000), SwingConstants.CENTER));
 
         myGameOverWindow.add(displayPanel, BorderLayout.NORTH);
         myGameOverWindow.add(scorePanel, BorderLayout.CENTER);
