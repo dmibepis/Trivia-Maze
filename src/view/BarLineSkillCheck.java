@@ -38,6 +38,8 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
 
     private boolean myKey;
 
+    private boolean myOnceFlag;
+
     private int lives;
 
     public BarLineSkillCheck(IMaze theSingleton) {
@@ -70,6 +72,7 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
     }
 
     private void beginAni() {
+        myOnceFlag = true;
         lives = 3;
         myPosY = 75.0;
         myVelocity = 5;
@@ -100,7 +103,9 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
             bounce();
         }
         if (lives == 0) {
-            mySingleton.skillcheck(false);
+            if (myOnceFlag) {
+                mySingleton.skillcheck(false);
+            }
             myKey = false;
         }
 
@@ -221,8 +226,9 @@ public class BarLineSkillCheck extends JPanel implements PropertyChangeListener 
             //32 is space on the java table
             // refer to https://stackoverflow.com/questions/15313469/java-keyboard-keycodes-list
             if (key == KeyEvent.VK_SPACE) {
-                if (valid()) {
+                if (valid() && myOnceFlag) {
                     mySingleton.skillcheck(true);
+                    myOnceFlag = false;
                     repaint();
                 }
             }
