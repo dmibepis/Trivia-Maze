@@ -24,7 +24,6 @@ public class ScoreManager implements Serializable {
     }
     public int getMaxStreak() { return myMaxStreak; }
 
-
     public void updateScore(boolean correct, long responseTime, long maxTime, boolean myCheats) {
         int oldScore = myScore;
         if (correct || myCheats) {
@@ -40,12 +39,6 @@ public class ScoreManager implements Serializable {
         } else {
             myStreak = 0;
         }
-        myPCS.firePropertyChange("SCORE_UPDATE", oldScore, myScore);
-    }
-
-    public void finishMaze() {
-        int oldScore = myScore;
-        myScore += 500;
         myPCS.firePropertyChange("SCORE_UPDATE", oldScore, myScore);
     }
 
