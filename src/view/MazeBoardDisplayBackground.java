@@ -87,7 +87,7 @@ public class MazeBoardDisplayBackground extends JPanel implements PropertyChange
 
     private int myChase = -1;
 
-    public MazeBoardDisplayBackground(IMaze theMaze) {
+    public MazeBoardDisplayBackground(final IMaze theMaze) {
         theMaze.addPropertyChangeListener(this);
         setPreferredSize(new Dimension(600, 600));
         setBackground(Color.BLACK);

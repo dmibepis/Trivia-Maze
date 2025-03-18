@@ -92,7 +92,7 @@ public class TriviaQuestion implements ITriviaQuestion {
                 || theQuestion.isEmpty()
                 || theQuestionAnswerChoices.isEmpty()
                 || theAnswer.isEmpty()) {
-            throw new RuntimeException(exceptionMessage);
+            throw new IllegalArgumentException(exceptionMessage);
         }
     }
 }
