@@ -27,7 +27,7 @@ public class Maze implements IMaze {
     /** The instance of maze to be used as a singleton */
     private static final IMaze USABLE_MAZE = new Maze(3);
 
-    private final ScoreManager myScoreManager;
+    private final ScoreManager scoreManager;
 
     /** The over-arching property controller */
     private final PropertyChangeSupport myPCS;
@@ -62,17 +62,18 @@ public class Maze implements IMaze {
     /** Time to track when a room is entered */
     private long myCurrentRoomEntryTime;
 
+
     public Maze() {
         this(DEFAULT_DIMENSION);
     }
 
     public Maze(int theDimensions) {
+        myPCS = new PropertyChangeSupport(this);
         myTraversed = new ArrayList<>();
         myDisconnected = new ArrayList<>();
         myMazeDimension = theDimensions;
-        myPCS = new PropertyChangeSupport(this);
+        scoreManager = new ScoreManager();
         myMazeBoard = boardCreation();
-        myScoreManager = new ScoreManager();
 
     }
 
@@ -80,9 +81,8 @@ public class Maze implements IMaze {
         return USABLE_MAZE;
     }
 
-    @Override
     public ScoreManager getScoreManager() {
-        return myScoreManager;
+        return scoreManager;
     }
 
     @Override
@@ -90,8 +90,6 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(NEW_GAME, null, true);
 
         myTraversed.clear();
-
-        myDisconnected.clear();
 
         for (Node[] receive : myMazeBoard) {
             for (Node input : receive) {
@@ -101,7 +99,7 @@ public class Maze implements IMaze {
         }
 
         currentTriviaRoom = null;
-        myScoreManager.resetScore();
+        scoreManager.resetScore();
         boardEntraceNExit(myMazeBoard);
 
         boardConnecting(myMazeBoard);
@@ -244,7 +242,7 @@ public class Maze implements IMaze {
         long responseTime = System.currentTimeMillis() - myCurrentRoomEntryTime;
         // 10 seconds max time
         final long maxTime = 10000;
-        myScoreManager.updateScore(correct, responseTime, maxTime, myCheats);
+        scoreManager.updateScore(correct, responseTime, maxTime, myCheats);
 
         myPCS.firePropertyChange("TRIVIA_FEEDBACK", null, correct || myCheats);
 
@@ -274,7 +272,6 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(VALID_NODE, null, validity);
     }
 
-    @Override
     public void advanceTime() {
         final short increment = 14;
         myTimerInMS += increment;
@@ -364,7 +361,6 @@ public class Maze implements IMaze {
     private void serializeInstance(String theFileName) {
         try {
             FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
-            file.flush();
             ObjectOutputStream toSave = new ObjectOutputStream(file);
 
             toSave.writeObject(getInstance());
