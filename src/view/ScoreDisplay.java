@@ -13,29 +13,50 @@ import java.awt.Font;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
+/**
+ * ScoreDisplay is a JPanel that displays the current score for the Trivia Maze game.
+ * It listens for SCORE_UPDATE property changes to update the displayed score.
+ * When the score increases, it temporarily hides the score and shows a bonus amount.
+ *
+ * @author Eric Ryu
+ * @version 0.1
+ */
 public class ScoreDisplay extends JPanel implements PropertyChangeListener {
-
+    /** The width of the score display panel. */
     private static final int WIDTH = 215;
+    /** The height of the score display panel. */
     private static final int HEIGHT = 150;
+    /** The width of the padding panel at the top. */
     private static final int WIDTH_OF_PADDED_PANEL = 40;
+    /** The height of the padding panel at the top. */
     private static final int HEIGHT_OF_PADDED_PANEL = 40;
 
-    private static final String BORDER_TITLE = "Score";
+    /** Horizontal justification for the titled border. */
     private static final int TITLE_JUSTIFICATION = TitledBorder.CENTER;
+    /** Position of the title relative to the border. */
     private static final int TITLE_POSITION = TitledBorder.ABOVE_TOP;
-    private static final String FONT_NAME = "Copperplate Gothic Bold";
+    /** Font size for the border title. */
     private static final int FONT_SIZE_TITLE = 16;
+    /** Font size for the score labels. */
+    private static final int FONT_SIZE_SCORE_LABEL = 16;
+    /** Title text for the border of the score display. */
+    private static final String BORDER_TITLE = "Score";
+    /** Font name used for the title and score labels. */
+    private static final String FONT_NAME = "Copperplate Gothic Bold";
+    /** The font for the border title. */
     private static final Font TITLE_FONT = new Font(FONT_NAME, Font.BOLD, FONT_SIZE_TITLE);
 
-    private static final int FONT_SIZE_SCORE_LABEL = 16;
-
-    // Main score label
+    /** Main score label displaying the current score. */
     private final JLabel myScoreLabel = new JLabel("0", JLabel.CENTER);
-    // Bonus label to show the +score
+    /** Bonus label that displays the score increment when the score increases. */
     private final JLabel bonusLabel = new JLabel("", JLabel.CENTER);
-    // Overlay panel to stack the bonusLabel over the score label
+    /** Overlay panel that stacks the bonus label over the main score label. */
     private final JPanel overlayPanel = new JPanel();
 
+    /**
+     * Constructs a ScoreDisplay panel with a black background, sets its preferred size,
+     * configures its border, and initializes all UI components.
+     */
     public ScoreDisplay() {
         super(new BorderLayout());
         setBackground(Color.BLACK);
@@ -45,6 +66,9 @@ public class ScoreDisplay extends JPanel implements PropertyChangeListener {
         layoutComponents();
     }
 
+    /**
+     * Configures the main score label and bonus label with their font, color, and alignment.
+     */
     private void setupComponents() {
         myScoreLabel.setForeground(Color.WHITE);
         myScoreLabel.setFont(new Font(FONT_NAME, Font.BOLD, FONT_SIZE_SCORE_LABEL));
@@ -61,6 +85,10 @@ public class ScoreDisplay extends JPanel implements PropertyChangeListener {
         overlayPanel.setOpaque(false);
     }
 
+    /**
+     * Lays out the components in the ScoreDisplay panel.
+     * A padding panel is added at the top, and the overlay panel is added to the center.
+     */
     private void layoutComponents() {
         overlayPanel.add(bonusLabel);
         overlayPanel.add(myScoreLabel);
@@ -74,6 +102,10 @@ public class ScoreDisplay extends JPanel implements PropertyChangeListener {
         add(overlayPanel, BorderLayout.CENTER);
     }
 
+    /**
+     * Creates and sets a titled border for this panel using a cyan line border,
+     * with centered text placed above the border.
+     */
     private void makeBorder() {
         TitledBorder title = BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(Color.CYAN),
@@ -85,6 +117,13 @@ public class ScoreDisplay extends JPanel implements PropertyChangeListener {
         setBorder(title);
     }
 
+    /**
+     * Responds to SCORE_UPDATE property changes by updating the score display.
+     * When the score increases, the score label is hidden and a bonus label is shown
+     * for 1 second before reverting.
+     *
+     * @param evt the property change event containing the new and old score values.
+     */
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         if ("SCORE_UPDATE".equals(evt.getPropertyName())) {

@@ -98,9 +98,7 @@ public class Maze implements IMaze {
     @Override
     public void resetGame() {
         myPCS.firePropertyChange(NEW_GAME, null, true);
-
         myTraversed.clear();
-
         for (Node[] receive : myMazeBoard) {
             for (Node input : receive) {
                 int[] hold = input.curPos();
@@ -189,9 +187,7 @@ public class Maze implements IMaze {
     public void skillcheck(final boolean theResult) {
         if (theResult) {
             List<int[]> checkMe = myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]].introLinks();
-
             List<int[]> placeholder = new ArrayList<>(checkMe.stream().filter(a -> myMazeBoard[a[0]][a[1]].hasTraversed()).toList());
-
             if (placeholder.size() == 1) {
                 currentTriviaRoom = placeholder.getFirst();
             } else if (placeholder.size() > 1) {
