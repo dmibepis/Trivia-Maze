@@ -15,6 +15,8 @@ public class MazeMenu extends JMenuBar {
 
     private final JMenuItem myExitGame;
 
+    private final JMenuItem myTutorial;
+
     private final JCheckBoxMenuItem myCheat;
 
     private final IMaze mySingleton;
@@ -29,6 +31,7 @@ public class MazeMenu extends JMenuBar {
         myLoadSlot1 = new JMenuItem("Load 1");
         myLoadSlot2 = new JMenuItem("Load 2");
         myLoadSlot3 = new JMenuItem("Load 3");
+        myTutorial = new JMenuItem("Tutorial");;
         myCheat = new JCheckBoxMenuItem("<- Cheats are OFF");
         mySingleton = theMaze;
         menuFraming();
@@ -37,6 +40,7 @@ public class MazeMenu extends JMenuBar {
     private void menuFraming() {
         final MenuActionListener mAL = new MenuActionListener();
         final JMenu files = new JMenu("Files");
+        final JMenu tutorial = new JMenu("Directions");
         final JMenu saveGame = new JMenu("Save Game");
         final JMenu loadGame = new JMenu("Load Game");
 
@@ -49,6 +53,7 @@ public class MazeMenu extends JMenuBar {
         myNewGame.addActionListener(mAL);
         myExitGame.addActionListener(mAL);
         myCheat.addActionListener(mAL);
+        myTutorial.addActionListener(mAL);
 
         saveGame.add(mySaveSlot1);
         saveGame.add(mySaveSlot2);
@@ -62,7 +67,9 @@ public class MazeMenu extends JMenuBar {
         files.add(loadGame);
         files.add(myNewGame);
         files.add(myExitGame);
+        tutorial.add(myTutorial);
         add(files);
+        add(tutorial);
         add(myCheat);
     }
 
@@ -126,6 +133,20 @@ public class MazeMenu extends JMenuBar {
                     myCheat.setText("<- Cheats are ON");
                     mySingleton.toggle();
                 }
+            }
+
+            if (theEvent.getSource() == myTutorial) {
+                JOptionPane.showMessageDialog(null, """
+                        Click on DeathStar that appears yellow when hovered over to move.
+                        Blue DeathStar = unentered
+                        Red DeathStar = exit
+                        Green DeathStar = entered
+                        Red link = restricted route
+                        Green link = traversable route
+                        Blue link = untraveled route
+                        If you get something wrong, you can attempt a skill check to keep the gate open.""",
+                        "How to Play",
+                        JOptionPane.PLAIN_MESSAGE);
             }
         }
     }

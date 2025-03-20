@@ -1,11 +1,6 @@
 package view;
 
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JLayeredPane;
-import javax.swing.JMenuBar;
-import javax.swing.JPanel;
+import javax.swing.*;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
@@ -212,6 +207,12 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
 
             if (theEvent.getSource() == myNewGameButton) {
                 mySelectionWindow.dispose();
+                JOptionPane.showMessageDialog(null, """
+                        You are a lost space bean!
+                        Make your way through the trivia maze to
+                        reach the Red Star! Home of all space beans.""",
+                        "Lore",
+                        JOptionPane.PLAIN_MESSAGE);
                 setUpAndLayoutComponents();
                 setupFrame();
             }
