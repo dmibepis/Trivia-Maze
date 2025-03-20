@@ -6,21 +6,36 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 
+/**
+ * MazeMenu is a custom JMenuBar that provides the file and help menus for the Trivia Maze game.
+ * It offers options to start a new game, save/load game states, toggle cheat mode,
+ * and display tutorial directions.
+ *
+ * @author Dylon Bernal, David Miller, Eric Ryu
+ * @version 0.1
+ */
 public class MazeMenu extends JMenuBar {
-
-    private final JMenuItem mySaveSlot1, mySaveSlot2, mySaveSlot3,
-                            myLoadSlot1, myLoadSlot2, myLoadSlot3;
-
+    /** Menu items for saving game states. */
+    private final JMenuItem mySaveSlot1, mySaveSlot2, mySaveSlot3;
+    /** Menu items for loading game states. */
+    private final JMenuItem myLoadSlot1, myLoadSlot2, myLoadSlot3;
+    /** Menu item to start a new game. */
     private final JMenuItem myNewGame;
-
+    /** Menu item to exit the game. */
     private final JMenuItem myExitGame;
-
+    /** Menu item to display tutorial directions. */
     private final JMenuItem myTutorial;
-
+    /** Checkbox menu item to toggle cheat mode. */
     private final JCheckBoxMenuItem myCheat;
 
+    /** The maze model singleton instance that this menu interacts with. */
     private final IMaze mySingleton;
 
+    /**
+     * Constructs a MazeMenu instance.
+     *
+     * @param theMaze the singleton instance of the maze model.
+     */
     public MazeMenu(final IMaze theMaze) {
         super();
         myNewGame = new JMenuItem("New Game");
@@ -37,6 +52,10 @@ public class MazeMenu extends JMenuBar {
         menuFraming();
     }
 
+    /**
+     * Configures the menu structure by adding File and Directions menus,
+     * and setting up save/load items, new game, exit, cheat toggle, and tutorial.
+     */
     private void menuFraming() {
         final MenuActionListener mAL = new MenuActionListener();
         final JMenu files = new JMenu("Files");
@@ -73,9 +92,16 @@ public class MazeMenu extends JMenuBar {
         add(myCheat);
     }
 
-
+    /**
+     * MenuActionListener handles actions from the menu items such as saving, loading,
+     * starting a new game, exiting the game, toggling cheat mode, and displaying the tutorial.
+     */
     private final class MenuActionListener implements ActionListener {
-
+        /**
+         * Responds to menu item actions.
+         *
+         * @param theEvent the action event triggered by a menu item selection.
+         */
         @Override
         public void actionPerformed(final ActionEvent theEvent) {
             String nameFile = "";
