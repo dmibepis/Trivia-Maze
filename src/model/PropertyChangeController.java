@@ -18,11 +18,6 @@ public interface PropertyChangeController extends Serializable {
     String NEW_GAME = "NEW_GAME";
 
     /**
-     * Making sure a question is displayed.
-     */
-    String QUESTION_DISPLAY = "QUESTION_DISPLAY";
-
-    /**
      * A node was notified of possible usage.
      */
     String VALID_NODE = "VALID_NODE";

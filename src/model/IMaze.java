@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Queue;
 
 public interface IMaze extends PropertyChangeController, Serializable {
 
@@ -13,6 +12,9 @@ public interface IMaze extends PropertyChangeController, Serializable {
      */
     void resetGame();
 
+    /**
+     * Used for cheats, refer to button status via view.
+     */
     void toggle();
 
     /**
@@ -27,8 +29,8 @@ public interface IMaze extends PropertyChangeController, Serializable {
      * Saves current state of the board.
      *
      * @param theName this is what to name the file.
-     * @throws IOException
-     * @throws ClassNotFoundException
+     * @throws IOException when invalid
+     * @throws ClassNotFoundException when wrong class is serialized
      */
     void saveGame(String theName) throws IOException, ClassNotFoundException;
 
@@ -36,8 +38,8 @@ public interface IMaze extends PropertyChangeController, Serializable {
      * Loads state of the board that was saved.
      *
      * @param theName this is the file to call.
-     * @throws IOException
-     * @throws ClassNotFoundException
+     * @throws IOException when invalid
+     * @throws ClassNotFoundException when wrong class is deserialized
      */
     void loadGame(String theName) throws IOException, ClassNotFoundException;
 
@@ -118,6 +120,11 @@ public interface IMaze extends PropertyChangeController, Serializable {
      */
     void advanceTime();
 
+    /**
+     * When the skillcheck is ran, determines if the result should move the player or lock the path.
+     *
+     * @param theResult the status of if they passed the skill check.
+     */
     void skillcheck(boolean theResult);
 
     /** processes the answer given by player from the view. */

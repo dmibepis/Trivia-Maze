@@ -67,7 +67,7 @@ public class Maze implements IMaze {
         this(DEFAULT_DIMENSION);
     }
 
-    public Maze(int theDimensions) {
+    Maze(int theDimensions) {
         myPCS = new PropertyChangeSupport(this);
         myTraversed = new ArrayList<>();
         myDisconnected = new ArrayList<>();
@@ -77,10 +77,20 @@ public class Maze implements IMaze {
 
     }
 
+    /**
+     * Gets the instance of the board.
+     *
+     * @return the current maze (singleton).
+     */
     public static IMaze getInstance() {
         return USABLE_MAZE;
     }
 
+    /**
+     * Gets the score of the board.
+     *
+     * @return the score manager of the board.
+     */
     public ScoreManager getScoreManager() {
         return scoreManager;
     }
@@ -106,6 +116,7 @@ public class Maze implements IMaze {
 
         myTimerInMS = 0;
     }
+
     @Override
     public void toggle() {
         myCheats = !myCheats;
@@ -199,13 +210,21 @@ public class Maze implements IMaze {
         return this;
     }
 
-    // Check for if the room has been accessed.
+    /**
+     * Check if the room has been accessed before.
+     * @param position room to be accessed.
+     * @return true if traversed, false otherwise.
+     */
     private boolean isTriviaRequired(int[] position) {
         return !myMazeBoard[position[0]][position[1]].hasTraversed() &&
                 myMazeBoard[position[0]][position[1]].problemAttempts() == 0;
     }
 
-
+    /**
+     * change the players location (linked to the override moveToNode).
+     *
+     * @param position where to update the position to.
+     */
     private void movePlayer(int[] position) {
         if (!validMoveRequest(position)) {
             return;
@@ -260,6 +279,11 @@ public class Maze implements IMaze {
         return myMazeBoard[currentTriviaRoom[0]][currentTriviaRoom[1]].getTriviaQuestion();
     }
 
+    /**
+     * Locks path, mainly used for sending out the property change.
+     *
+     * @param position the gate to lock towards.
+     */
     private void lockPath(int[] position) {
         connectionBreaker(myMazeBoard[position[0]][position[1]]);
         myPCS.firePropertyChange("LOCK_ROOM", null, position);
@@ -272,12 +296,20 @@ public class Maze implements IMaze {
         myPCS.firePropertyChange(VALID_NODE, null, validity);
     }
 
+    /**
+     * Used for calculating the display of time and updating timer.
+     */
     public void advanceTime() {
         final short increment = 14;
         myTimerInMS += increment;
         myPCS.firePropertyChange(TIMER_ADVANCED, null , myTimerInMS);
     }
 
+    /**
+     * Used within reset game and creation of the instance. Lays out the board.
+     *
+     * @return the board for the maze instance.
+     */
     private Node[][] boardCreation() {
         Node[][] board = new Node[myMazeDimension][myMazeDimension];
         //puts the nodes on the board
@@ -298,7 +330,11 @@ public class Maze implements IMaze {
         return board;
     }
 
-
+    /**
+     * Designated an exit and an entrance opposite of each other.
+     *
+     * @param theBoard utilizes the current made board.
+     */
     private void boardEntraceNExit(final Node[][] theBoard) {
         //puts the entrances on opposite sides of each other
         Random ran = new Random();
@@ -329,6 +365,11 @@ public class Maze implements IMaze {
         }
     }
 
+    /**
+     * Places the links into the nodes. 2 links are always guaranteed.
+     *
+     * @param theBoard utilizes the current board.
+     */
     private void boardConnecting(final Node[][] theBoard) {
         final int amountOfLinks = 2;
         final int centerBreak = 8;
@@ -358,6 +399,11 @@ public class Maze implements IMaze {
         }
     }
 
+    /**
+     * Writes the object to serialization.
+     *
+     * @param theFileName what file to save to.
+     */
     private void serializeInstance(String theFileName) {
         try {
             FileOutputStream file = new FileOutputStream(theFileName + ".txt", false);
@@ -372,6 +418,11 @@ public class Maze implements IMaze {
         }
     }
 
+    /**
+     * Deserialize an object and manually load the current instance of the maze.
+     *
+     * @param theFileName the file to load from.
+     */
     private void deSerializeInstance(String theFileName) {
         IMaze placeHolder = null;
         try {
@@ -393,6 +444,11 @@ public class Maze implements IMaze {
 
     }
 
+    /**
+     * Grabs everything of value from manual loading. (cheats don't carry over).
+     *
+     * @param theLoading the file to load from.
+     */
     private void manualLoading(IMaze theLoading) {
         myTraversed.clear();
         myTraversed.addAll(theLoading.getTrav());
@@ -413,6 +469,12 @@ public class Maze implements IMaze {
         }
     }
 
+    /**
+     * Used for creation on the links, makes sure nothing it out of bounds.
+     *
+     * @param theSpacial the nodes to create links for.
+     * @return generates a list of possible candidates to connect with.
+     */
     private List<int[]> findBoundOut(Node theSpacial) {
         //valid directions in terms of what around the node isn't out of bounds.
         List<int[]> validDirections = new ArrayList<>();
@@ -430,6 +492,12 @@ public class Maze implements IMaze {
         return validDirections;
     }
 
+    /**
+     * Checks if the node is next to nodes that are traversed.
+     *
+     * @param theDestination the node to travel to.
+     * @return true if next to a traversed node, false otherwise.
+     */
     private boolean validMoveRequest(int[] theDestination){
         List<int[]> connectedNodes = myMazeBoard[theDestination[0]][theDestination[1]].introLinks();
 
@@ -440,11 +508,24 @@ public class Maze implements IMaze {
         return hold;
     }
 
+    /**
+     * Checks if the route between two nodes is traversable.
+     *
+     * @param theNode1 the first node to check from.
+     * @param theNode2 the second node to check to.
+     * @return true if both traversed, false otherwise.
+     */
     private boolean linkageCheck(int[] theNode1, int[] theNode2) {
         return myMazeBoard[theNode1[0]][theNode1[1]].hasTraversed() &&
                 myMazeBoard[theNode2[0]][theNode2[1]].hasTraversed();
     }
 
+    /**
+     * Removes the link from the current node applied to. Randomly chooses a path
+     * if there is more than one path or the player was not previously on a node nearby.
+     *
+     * @param theAttemptedNode the node to to remove the connection of.
+     */
     private void connectionBreaker(Node theAttemptedNode) {
         if (!validMoveRequest(theAttemptedNode.curPos())) {
             return;
@@ -481,8 +562,7 @@ public class Maze implements IMaze {
             tempX = connections.getFirst()[0];
             tempY = connections.getFirst()[1];
         } else {
-            //When equals zero
-            //TODO: SOMETHING ELSE
+            //When equals zero HOW HOW HOW
             myPCS.firePropertyChange(CUT_CONNECTION, true, new int[]{0,0,0,0});
             return;
         }
@@ -497,6 +577,9 @@ public class Maze implements IMaze {
         didYouLoseOrWin();
     }
 
+    /**
+     * Flood fills the board to check if you won or loss.
+     */
     private void didYouLoseOrWin() {
         if (myMazeBoard[myExit[0]][myExit[1]].hasTraversed()) {
             myPCS.firePropertyChange(LOSEWIN, "WIN", false);
