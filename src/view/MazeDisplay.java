@@ -186,10 +186,8 @@ public class MazeDisplay extends JFrame implements PropertyChangeListener {
         myLoadWindow.add(myLoad1, BorderLayout.WEST);
         myLoadWindow.add(myLoad2, BorderLayout.CENTER);
         myLoadWindow.add(myLoad3, BorderLayout.EAST);
-
         myLoadWindow.setResizable(false);
         myLoadWindow.pack();
-
         myLoadWindow.setVisible(true);
         myLoadWindow.setLocationRelativeTo(null);
     }
