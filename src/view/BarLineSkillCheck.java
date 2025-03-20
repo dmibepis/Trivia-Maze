@@ -3,18 +3,13 @@ package view;
 import model.IMaze;
 
 import javax.swing.*;
-import javax.swing.event.MouseInputAdapter;
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Path2D.Float;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.Rectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Random;
-
-import static java.awt.event.KeyEvent.VK_SPACE;
 import static model.PropertyChangeController.TIMER_ADVANCED;
 
 /**

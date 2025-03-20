@@ -46,7 +46,7 @@ public class MazeMenu extends JMenuBar {
         myLoadSlot1 = new JMenuItem("Load 1");
         myLoadSlot2 = new JMenuItem("Load 2");
         myLoadSlot3 = new JMenuItem("Load 3");
-        myTutorial = new JMenuItem("Tutorial");;
+        myTutorial = new JMenuItem("Tutorial");
         myCheat = new JCheckBoxMenuItem("<- Cheats are OFF");
         mySingleton = theMaze;
         menuFraming();
