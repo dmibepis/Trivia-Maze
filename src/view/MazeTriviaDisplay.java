@@ -6,35 +6,57 @@ import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.util.Random;
 
+/**
+ * MazeTriviaDisplay is responsible for displaying trivia questions for the Trivia Maze game.
+ * It updates the UI based on the current trivia question, displays feedback,
+ * and enables/disables input controls according to the game state.
+ *
+ * @author Eric Ryu, David Miller, Dylon Bernal
+ * @version 0.1
+ */
 public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener {
+    /** The preferred dimensions for this display panel. */
     private static final Dimension DIMENSION = new Dimension(300,600);
 
-
-    private final JLabel questionLabel;
-    private final JTextField shortAnswerField;
-    private final JButton submitButton;
-    private final JLabel feedbackLabel;
-    private final JPanel trueFalsePanel;
-    private final JRadioButton trueRadio;
-    private final JRadioButton falseRadio;
-    private final ButtonGroup trueFalseGroup;
-    private final JPanel multipleChoicePanel;
-    private final JRadioButton optionA;
-    private final JRadioButton optionB;
-    private final JRadioButton optionC;
-    private final JRadioButton optionD;
+    /** Group for multiple choice radio buttons. */
     private final ButtonGroup multipleChoiceGroup;
+    /** Group for true/false radio buttons. */
+    private final ButtonGroup trueFalseGroup;
+    /** Button to submit the user's answer. */
+    private final JButton submitButton;
+    /** Label used to display feedback (correct/incorrect). */
+    private final JLabel feedbackLabel;
+    /** Label that displays the current trivia question. */
+    private final JLabel questionLabel;
+    /** Panel containing multiple choice options. */
+    private final JPanel multipleChoicePanel;
+    /** Panel containing true/false options. */
+    private final JPanel trueFalsePanel;
+    /** Radio button for the "True" option. */
+    private final JRadioButton trueRadio;
+    /** Radio button for the "False" option. */
+    private final JRadioButton falseRadio;
+    /** Radio button for option A in multiple choice questions. */
+    private final JRadioButton optionA;
+    /** Radio button for option B in multiple choice questions. */
+    private final JRadioButton optionB;
+    /** Radio button for option C in multiple choice questions. */
+    private final JRadioButton optionC;
+    /** Radio button for option D in multiple choice questions. */
+    private final JRadioButton optionD;
+    /** Text field for short answer questions. */
+    private final JTextField shortAnswerField;
 
-
+    /**
+     * Constructs a MazeTriviaDisplay and initializes all UI components.
+     *
+     * @param theGameController the PropertyChangeController to register for updates.
+     */
     public MazeTriviaDisplay(final PropertyChangeController theGameController) {
         setPreferredSize(DIMENSION);
-
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-
         theGameController.addPropertyChangeListener(this);
-
         questionLabel = new JLabel("Move to a room to get a trivia question!", SwingConstants.CENTER);
         submitButton = new JButton("Submit");
         feedbackLabel = new JLabel("", SwingConstants.CENTER);
@@ -95,6 +117,10 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         multipleChoicePanel.setVisible(false);
         shortAnswerField.setVisible(false);
     }
+
+    /**
+     * Disables all answer input controls to prevent further input.
+     */
     private void disableAnswerControls() {
         submitButton.setEnabled(false);
         shortAnswerField.setEnabled(false);
@@ -105,6 +131,10 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         optionC.setEnabled(false);
         optionD.setEnabled(false);
     }
+
+    /**
+     * Enables all answer input controls.
+     */
     private void enableAnswerControls() {
         submitButton.setEnabled(true);
         shortAnswerField.setEnabled(true);
@@ -116,7 +146,11 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         optionD.setEnabled(true);
     }
 
-    // Listen for "QUESTION_DISPLAY" event
+    /**
+     * Handles property change events for updating the trivia display.
+     *
+     *@param theEvent the property change event.
+     */
     @Override
     public void propertyChange(PropertyChangeEvent theEvent) {
         if ("QUESTION_DISPLAY".equals(theEvent.getPropertyName())) {
@@ -139,6 +173,13 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         }
     }
 
+    /**
+     * Updates the UI based on the current trivia question.
+     * Displays the question and configures the appropriate answer controls
+     * depending on the question type.
+     *
+     * @param theQuestion the current trivia question.
+     */
     private void updateUIForQuestion(final ITriviaQuestion theQuestion) {
         shortAnswerField.setVisible(false);
         trueFalsePanel.setVisible(false);
@@ -154,7 +195,6 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
                 + pureQuestion
                 + "</div>"
                 + "</html>";
-
 
         switch (questionType) {
             case "Short Answer" -> {
@@ -187,20 +227,21 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
         repaint();
     }
 
-    // Collects input and sends it to Maze for processing
+    /**
+     * Collects the user's input from the active answer controls and
+     * sends it to the Maze model for processing.
+     */
     private void submitAnswer() {
         String userAnswer = "";
 
         if (shortAnswerField.isVisible()) {
             userAnswer = shortAnswerField.getText().trim();
-
         } else if (trueFalsePanel.isVisible()) {
             if (trueRadio.isSelected()) {
                 userAnswer = "True";
             } else {
                 userAnswer = "False";
             }
-
         } else if (multipleChoicePanel.isVisible()) {
             if (optionA.isSelected()) {
                 userAnswer = optionA.getText();
@@ -212,7 +253,6 @@ public class MazeTriviaDisplay extends JPanel implements PropertyChangeListener 
                 userAnswer = optionD.getText();
             }
         }
-
         // Fire the user's answer to the controller
         Maze.getInstance().processTriviaAnswer(userAnswer);
     }
