@@ -12,6 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+
+/**
+ *  Unit Tests For QueryQA in model package.
+ *
+ * @author Dylon Bernal
+ */
 class QueryQATest {
 
     private static final QueryQA QUERY_QA_INSTANCE = QueryQA.getInstance();

@@ -9,10 +9,14 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ *  Unit Tests for TriviaQuestionFactory in model package.
+ *
+ * @author Dylon Bernal
+ */
 public class TriviaQuestionFactoryTest {
 
     private static final Set<ITriviaQuestion> TRIVIA_QUESTION_SET = new HashSet<>();
-
 
     @Test
     void testCreateRandomTriviaQuestionIsRandom() {

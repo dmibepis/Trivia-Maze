@@ -112,8 +112,9 @@ public interface IMaze extends PropertyChangeController, Serializable {
      * Evaluate the node for traversable.
      *
      * @param theDestination the node to go to.
+     * @return
      */
-    void accessableNode(int[] theDestination);
+    boolean accessableNode(int[] theDestination);
 
     /**
      *  Advances the time in the Maze.

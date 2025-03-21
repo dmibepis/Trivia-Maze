@@ -99,6 +99,7 @@ public class Maze implements IMaze {
     public void resetGame() {
         myPCS.firePropertyChange(NEW_GAME, null, true);
         myTraversed.clear();
+        myDisconnected.clear();
         for (Node[] receive : myMazeBoard) {
             for (Node input : receive) {
                 int[] hold = input.curPos();
@@ -112,6 +113,7 @@ public class Maze implements IMaze {
 
         boardConnecting(myMazeBoard);
 
+        myCheats = false;
         myTimerInMS = 0;
     }
 
@@ -287,9 +289,10 @@ public class Maze implements IMaze {
 
 
     @Override
-    public void accessableNode(int[] theDestination) {
+    public boolean accessableNode(int[] theDestination) {
         boolean validity = validMoveRequest(theDestination);
         myPCS.firePropertyChange(VALID_NODE, null, validity);
+        return validity;
     }
 
     /**

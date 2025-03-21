@@ -6,6 +6,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
+/**
+ *  Unit Tests for TriviaQuestion in model package.
+ *
+ * @author Dylon Bernal
+ */
 class TriviaQuestionTest {
 
     private static final String TEST_QUESTION_TYPE = "Multiple Choice";

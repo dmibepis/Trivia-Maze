@@ -3,6 +3,7 @@ package model;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Node used within the maze class, holds more information individually to be called on.
@@ -38,14 +39,19 @@ public class Node implements INode {
      */
     private final ITriviaQuestion myITriviaQuestion;
 
-    public Node(final int[] theCoord, final boolean theExit, final List<int[]> theLink,
-                final boolean theTraversed, final int theAttempts, final ITriviaQuestion theQuestion) {
-        myCoordinates = theCoord;
+    public Node(final int[] theCoord,
+                final boolean theExit,
+                final List<int[]> theLink,
+                final boolean theTraversed,
+                final int theAttempts,
+                final ITriviaQuestion theQuestion) {
+        checkConstructorArgs(theCoord, theAttempts);
+        myCoordinates = Objects.requireNonNull(theCoord);
         myExit = theExit;
-        myLinks = theLink;
+        myLinks = Objects.requireNonNull(theLink);
         myTraversed = theTraversed;
         myAttempts = theAttempts;
-        myITriviaQuestion = theQuestion;
+        myITriviaQuestion = Objects.requireNonNull(theQuestion);
     }
 
     @Override
@@ -105,4 +111,50 @@ public class Node implements INode {
 
     @Override
     public Node inserting(Node theInsertion) { return theInsertion;}
+
+
+    /**
+     *  Prints this Node as a string.
+     *
+     * @return contents of this Node as a string.
+     */
+    public String toString() {
+        final StringBuilder nodeToString = new StringBuilder();
+        nodeToString.append("This Nodes Coordinates:\n")
+                .append(Arrays.toString(myCoordinates)).append('\n').append('\n')
+                .append("Is Exit:\n")
+                .append(myExit).append('\n').append('\n')
+                .append("This Nodes Links:\n");
+
+        for (int[] nodesLinks : myLinks) {
+            nodeToString.append(Arrays.toString(nodesLinks));
+        }
+
+        nodeToString.append('\n').append('\n')
+                .append("Has traversed:\n").append(myTraversed).append('\n').append('\n')
+                .append("Attempts:\n").append(myAttempts).append('\n').append('\n')
+                .append("The Trivia Question:\n").append(myITriviaQuestion.toString());
+
+        return nodeToString.toString();
+    }
+
+    /**
+     *  Checks specific constructor args such as the coordinates
+     *  of this Node is not an empty int[].
+     *
+     * @param theCoord the coordinates to check.
+     * @param theAttempts the attempts to check.
+     */
+    private void checkConstructorArgs(final int[] theCoord,
+                                      final int theAttempts)  {
+        final String message = """
+                The int[] of theCoord should not have length of
+                zero, and theAttempts should not be negative.""";
+        if (theCoord.length == 0
+                || theAttempts < 0) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+
+
 }
