@@ -37,7 +37,16 @@ public class TriviaQuestion implements ITriviaQuestion {
     /** Holds this trivia questions answer. */
     private final String myAnswer;
 
-
+    /**
+     * Constructs a TriviaQuestion with the specified type, question text, answer choices, and answer.
+     *
+     * @param theQuestionType the type of the trivia question.
+     * @param theQuestion the actual trivia question text.
+     * @param theQuestionAnswerChoices the answer choices for the question.
+     * @param theAnswer the correct answer to the question.
+     * @throws NullPointerException if any parameter is null.
+     * @throws IllegalArgumentException if any parameter is empty.
+     */
     public TriviaQuestion(final String theQuestionType,
                           final String theQuestion,
                           final String theQuestionAnswerChoices,
@@ -52,36 +61,72 @@ public class TriviaQuestion implements ITriviaQuestion {
         myAnswer = theAnswer;
     }
 
+    /**
+     * Retrieves the type of this trivia question.
+     *
+     * @return the question type.
+     */
     @Override
     public String getQuestionType() {
         return myQuestionType;
     }
 
+    /**
+     * Retrieves the text of this trivia question.
+     *
+     * @return the trivia question text.
+     */
     @Override
     public String getQuestion() {
         return myQuestion;
     }
 
+    /**
+     * Retrieves the correct answer for this trivia question.
+     *
+     * @return the correct answer.
+     */
     @Override
     public String getAnswer() {
         return myAnswer;
     }
 
+    /**
+     * Retrieves the answer choices for this trivia question.
+     *
+     * @return the answer choices as a String.
+     */
     @Override
     public String getQuestionAnswerChoices() {
         return myQuestionAnswerChoices;
     }
 
+    /**
+     * Returns a String representation of this trivia question, including its type,
+     * question, answer choices, and answer.
+     *
+     * @return a formatted String containing all details of the trivia question.
+     */
+    @Override
     public String toString() {
-        return new StringBuilder("Question Type:").append('\n').append(myQuestionType)
-                .append('\n')
-                .append("Question:").append('\n').append(myQuestion)
-                .append('\n')
-                .append("Question with Answer Choices:").append('\n').append(myQuestionAnswerChoices)
-                .append('\n')
-                .append("Answer:").append('\n').append(myAnswer).toString();
+        return "Question Type:" + '\n' + myQuestionType +
+                '\n' +
+                "Question:" + '\n' + myQuestion +
+                '\n' +
+                "Question with Answer Choices:" + '\n' + myQuestionAnswerChoices +
+                '\n' +
+                "Answer:" + '\n' + myAnswer;
     }
 
+    /**
+     * Checks that all constructor arguments are non-empty strings.
+     *
+     * @param theQuestionType the question type to check.
+     * @param theQuestion the question text to check.
+     * @param theQuestionAnswerChoices the answer choices to check.
+     * @param theAnswer the answer to check.
+     * @throws IllegalArgumentException if any of the parameters are empty.
+     */
     private void checkConstructorArguments(final String theQuestionType,
                                            final String theQuestion,
                                            final String theQuestionAnswerChoices,

@@ -3,6 +3,14 @@ package model;
 import java.io.Serializable;
 import java.util.List;
 
+/**
+ * INode represents a node (or room) in the Trivia Maze.
+ * It defines the behaviors for managing connections between nodes,
+ * tracking traversal state, and storing the trivia question associated with a node.
+ *
+ * @author David Miller, Dylon Bernal, Eric Ryu
+ * @version 0.1
+ */
 public interface INode extends Serializable {
     /**
      * Gets the current position on the board of called on node.
