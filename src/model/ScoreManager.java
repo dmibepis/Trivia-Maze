@@ -1,5 +1,7 @@
 package model;
 
+import Logging.LoggerManager;
+
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.Serializable;
@@ -33,10 +35,10 @@ public class ScoreManager implements Serializable {
     /**
      * Adds a PropertyChangeListener to this ScoreManager.
      *
-     * @param listener the listener to add.
+     * @param theListener the listener to add.
      */
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        myPCS.addPropertyChangeListener(listener);
+    public void addPropertyChangeListener(final PropertyChangeListener theListener) {
+        myPCS.addPropertyChangeListener(theListener);
     }
 
     /**
@@ -60,19 +62,22 @@ public class ScoreManager implements Serializable {
      * Updates the score based on the correctness of the answer, the response time,
      * the maximum time allowed for a full bonus, and whether cheat mode is enabled.
      *
-     * @param correct true if the answer was correct.
-     * @param responseTime the time (in milliseconds) taken to answer the question.
-     * @param maxTime the maximum time (in milliseconds) allowed for a full bonus.
-     * @param myCheats true if cheat mode is enabled.
+     * @param theCorrect true if the answer was correct.
+     * @param theResponseTime the time (in milliseconds) taken to answer the question.
+     * @param theMaxTime the maximum time (in milliseconds) allowed for a full bonus.
+     * @param theCheats true if cheat mode is enabled.
      */
-    public void updateScore(boolean correct, long responseTime, long maxTime, boolean myCheats) {
+    public void updateScore(final boolean theCorrect,
+                            final long theResponseTime,
+                            final long theMaxTime,
+                            final boolean theCheats) {
         int oldScore = myScore;
-        if (correct || myCheats) {
+        if (theCorrect || theCheats) {
             myStreak++;
             if (myStreak > myMaxStreak) {
                 myMaxStreak = myStreak;
             }
-            double timeBonus = 1 + ((maxTime - responseTime) / (double) maxTime);
+            double timeBonus = 1 + ((theMaxTime - theResponseTime) / (double) theMaxTime);
             // Calculate points with bonus.
             int streakBonus = 10 * myStreak;
             int points = (int)(100 * timeBonus) + streakBonus;
