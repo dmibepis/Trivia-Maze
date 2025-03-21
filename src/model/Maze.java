@@ -556,7 +556,7 @@ public class Maze implements IMaze {
      * @param theFileName the name of the file from which to load the Maze.
      */
     private void deSerializeInstance(String theFileName) {
-        IMaze placeHolder = null;
+        IMaze placeHolder;
         try {
             FileInputStream file = new FileInputStream(theFileName + ".txt");
             ObjectInputStream toLoad = new ObjectInputStream(file);
