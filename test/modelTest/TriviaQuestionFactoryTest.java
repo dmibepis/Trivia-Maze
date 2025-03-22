@@ -16,8 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class TriviaQuestionFactoryTest {
 
+    /** Used for storing unique trivia question. */
     private static final Set<ITriviaQuestion> TRIVIA_QUESTION_SET = new HashSet<>();
 
+    /** Tests that createRandomTriviaQuestion will
+     *  produce truly random trivia questions. */
     @Test
     void testCreateRandomTriviaQuestionIsRandom() {
         final int GENERATE = 50;

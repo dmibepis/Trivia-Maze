@@ -20,9 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 class QueryQATest {
 
+    /** Holds the singleton instance of QueryQA for testing. */
     private static final QueryQA QUERY_QA_INSTANCE = QueryQA.getInstance();
 
-
+    /** Tests if QueryQA is not instantiated through
+     *  reflection. */
     @Test
     void testQueryQAIsSingletonThroughReflection() {
         try {
@@ -40,7 +42,8 @@ class QueryQATest {
         }
     }
 
-
+    /** Tests if getInstance() is not instantiating a new
+     *  QueryQA instance when called again. */
     @Test
     void testQueryQAIsSingletonThroughReferences() {
         final QueryQA queryQAInstance1 = QueryQA.getInstance();
@@ -51,6 +54,9 @@ class QueryQATest {
                 "instances should be the same.");
     }
 
+    /** Tests if queryRandomQuestion actually returns
+     *  a trivia question by making sure non-nulls are
+     *  returned from the getters. */
     @Test
     void testQueryRandomQuestion() {
         QUERY_QA_INSTANCE.queryRandomQuestion();
@@ -60,21 +66,25 @@ class QueryQATest {
         assertNotNull(QUERY_QA_INSTANCE.getAnswer());
     }
 
+    /** Tests if the questionType is not empty. */
     @Test
     void testGetQuestionTypeNotEmpty() {
         assertFalse(QUERY_QA_INSTANCE.getQuestionType().isEmpty());
     }
 
+    /** Tests if the question is not empty. */
     @Test
     void testGetQuestionNotEmpty() {
         assertFalse(QUERY_QA_INSTANCE.getQuestion().isEmpty());
     }
 
+    /** Tests if the question answer choices is not empty. */
     @Test
     void testGetQuestionChoicesNotEmpty() {
         assertFalse(QUERY_QA_INSTANCE.getQuestionChoices().isEmpty());
     }
 
+    /** Tests if the answer is not empty. */
     @Test
     void testGetAnswerNotEmpty() {
         assertFalse(QUERY_QA_INSTANCE.getAnswer().isEmpty());
