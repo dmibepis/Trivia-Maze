@@ -505,9 +505,10 @@ public class Maze implements IMaze {
      * @param theDestination the coordinates of the destination node.
      */
     @Override
-    public void accessableNode(int[] theDestination) {
+    public boolean accessableNode(int[] theDestination) {
         boolean validity = validMoveRequest(theDestination);
         myPCS.firePropertyChange(VALID_NODE, null, validity);
+        return validity;
     }
 
     /**
