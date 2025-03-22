@@ -4,7 +4,16 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 
+/**
+ * The IMaze interface defines the operations for the Trivia Maze game model.
+ * It extends PropertyChangeController and Serializable to support MVC event notifications
+ * and saving/loading of game state.
+ *
+ * @author David Miller, Dylon Bernal, Eric Ryu
+ * @version 0.1
+ */
 public interface IMaze extends PropertyChangeController, Serializable {
 
     /**
@@ -13,7 +22,7 @@ public interface IMaze extends PropertyChangeController, Serializable {
     void resetGame();
 
     /**
-     * Used for cheats, refer to button status via view.
+     * Toggles cheat mode on or off.
      */
     void toggle();
 
@@ -29,8 +38,8 @@ public interface IMaze extends PropertyChangeController, Serializable {
      * Saves current state of the board.
      *
      * @param theName this is what to name the file.
-     * @throws IOException when invalid
-     * @throws ClassNotFoundException when wrong class is serialized
+     * @throws IOException Save exception warning
+     * @throws ClassNotFoundException Save exception warning
      */
     void saveGame(String theName) throws IOException, ClassNotFoundException;
 
@@ -38,8 +47,8 @@ public interface IMaze extends PropertyChangeController, Serializable {
      * Loads state of the board that was saved.
      *
      * @param theName this is the file to call.
-     * @throws IOException when invalid
-     * @throws ClassNotFoundException when wrong class is deserialized
+     * @throws IOException Load exception warning
+     * @throws ClassNotFoundException Load exception warning
      */
     void loadGame(String theName) throws IOException, ClassNotFoundException;
 
@@ -112,7 +121,7 @@ public interface IMaze extends PropertyChangeController, Serializable {
      * Evaluate the node for traversable.
      *
      * @param theDestination the node to go to.
-     * @return
+     * @return true if traversable, otherwise false.
      */
     boolean accessableNode(int[] theDestination);
 
@@ -122,9 +131,9 @@ public interface IMaze extends PropertyChangeController, Serializable {
     void advanceTime();
 
     /**
-     * When the skillcheck is ran, determines if the result should move the player or lock the path.
+     * Performs a skill check on the current trivia room based on the provided result.
      *
-     * @param theResult the status of if they passed the skill check.
+     * @param theResult true if the skill check is successful; false otherwise.
      */
     void skillcheck(boolean theResult);
 
@@ -134,5 +143,10 @@ public interface IMaze extends PropertyChangeController, Serializable {
     /** Gets the current nodes trivia question. */
     ITriviaQuestion getCurrentTriviaQuestion();
 
+    /**
+     * Returns the ScoreManager.
+     *
+     * @return the ScoreManager for tracking score and streak.
+     */
     ScoreManager getScoreManager();
 }
